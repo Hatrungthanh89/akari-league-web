@@ -22,19 +22,24 @@ export default function StandingsView({ players, matches, penalties }: Standings
   let totalGoals = 0;
   let totalYellows = 0;
   let totalReds = 0;
+  const playerGoalsMap: { [playerId: string]: number } = {};
 
   matches.forEach(m => {
     totalGoals += m.scoreA + m.scoreB;
     m.events.forEach(ev => {
       if (ev.type === 'yellow') totalYellows++;
       if (ev.type === 'red') totalReds++;
+      if (ev.type === 'goal') {
+        playerGoalsMap[ev.playerId] = (playerGoalsMap[ev.playerId] || 0) + 1;
+      }
     });
   });
 
-  // Get All Scorers
-  const allScorers = [...players]
-    .filter(p => p.goals > 0)
-    .sort((a, b) => b.goals - a.goals || a.name.localeCompare(b.name));
+  // Get All Scorers strictly from actual match events
+  const allScorers = players
+    .map(p => ({ ...p, calculatedGoals: playerGoalsMap[p.id] || 0 }))
+    .filter(p => p.calculatedGoals > 0)
+    .sort((a, b) => b.calculatedGoals - a.calculatedGoals || a.name.localeCompare(b.name));
 
   // Pagination for Scorers
   const SCORERS_PER_PAGE = 5;
@@ -162,7 +167,7 @@ export default function StandingsView({ players, matches, penalties }: Standings
                     </div>
 
                     <div className="text-indigo-400 font-bold flex items-center gap-2 bg-indigo-500/10 px-3 py-1 rounded-full border border-indigo-500/20">
-                      <span>{player.goals}</span>
+                      <span>{player.calculatedGoals}</span>
                       <Goal className="w-4 h-4" />
                     </div>
                   </div>
