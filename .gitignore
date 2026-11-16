@@ -6,3 +6,9 @@ coverage/
 *.log
 .env*
 !.env.example
+
+.vercel
+temp*
+script.js
+reorder.py
+

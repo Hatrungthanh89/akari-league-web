@@ -41,6 +41,18 @@ export default function StandingsView({ players, matches, penalties }: Standings
     .filter(p => p.calculatedGoals > 0)
     .sort((a, b) => b.calculatedGoals - a.calculatedGoals || a.name.localeCompare(b.name));
 
+  // Golden Glove (Găng Tay Vàng) calculation
+  const teamGoalsConceded: { [team: string]: number } = {};
+  matches.forEach(m => {
+    teamGoalsConceded[m.teamA] = (teamGoalsConceded[m.teamA] || 0) + m.scoreB;
+    teamGoalsConceded[m.teamB] = (teamGoalsConceded[m.teamB] || 0) + m.scoreA;
+  });
+
+  const allGoalkeepers = players
+    .filter(p => p.position === 'Thủ môn')
+    .map(p => ({ ...p, goalsConceded: teamGoalsConceded[p.team] || 0 }))
+    .sort((a, b) => a.goalsConceded - b.goalsConceded || a.name.localeCompare(b.name));
+
   // Pagination for Scorers
   const SCORERS_PER_PAGE = 5;
   const [scorerPage, setScorerPage] = useState(0);
@@ -64,7 +76,7 @@ export default function StandingsView({ players, matches, penalties }: Standings
     <div className="space-y-8 animate-fade-in-up">
       {/* Page Header */}
       <div className="text-center">
-        <h2 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight">
+        <h2 className="text-3xl md:text-4xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-indigo-500">
           Bảng Xếp Hạng Tổng
         </h2>
       </div>
@@ -75,11 +87,11 @@ export default function StandingsView({ players, matches, penalties }: Standings
           <table className="custom-table w-full text-center">
             <thead>
               <tr className="bg-slate-900/60">
-                <th className="w-16 text-center">Hạng</th>
+                <th className="w-10 sm:w-16 text-center">Hạng</th>
                 <th className="text-left">Đội Bóng</th>
-                <th className="text-center">Số Vòng Đã Đá</th>
-                <th className="text-center">Tổng Hiệu Số (HS)</th>
-                <th className="text-center text-indigo-400 font-bold">Điểm Số (Tổng)</th>
+                <th className="text-center hidden sm:table-cell">Số Vòng Đã Đá</th>
+                <th className="text-center"><span className="hidden sm:inline">Tổng Hiệu Số</span><span className="sm:hidden">HS</span></th>
+                <th className="text-center text-cyan-400 font-bold"><span className="hidden sm:inline">Điểm Số (Tổng)</span><span className="sm:hidden">Điểm</span></th>
               </tr>
             </thead>
             <tbody>
@@ -104,13 +116,13 @@ export default function StandingsView({ players, matches, penalties }: Standings
                     <td className="py-4 text-left font-bold text-white text-base md:text-lg">
                       {team.team}
                     </td>
-                    <td className="py-4 text-slate-300 font-medium">
+                    <td className="py-4 text-slate-300 font-medium hidden sm:table-cell">
                       {team.roundsPlayed}
                     </td>
-                    <td className={`py-4 font-semibold ${team.diff > 0 ? 'text-indigo-400' : team.diff < 0 ? 'text-red-400' : 'text-slate-400'}`}>
+                    <td className={`py-4 font-semibold ${team.diff > 0 ? 'text-cyan-400' : team.diff < 0 ? 'text-red-400' : 'text-slate-400'}`}>
                       {scoreDiffSign}
                     </td>
-                    <td className="py-4 text-indigo-400 text-xl font-black">
+                    <td className="py-4 text-cyan-400 text-xl font-black">
                       {team.points}
                     </td>
                   </tr>
@@ -125,12 +137,12 @@ export default function StandingsView({ players, matches, penalties }: Standings
       <div className="grid lg:grid-cols-2 gap-8">
         
         {/* Top Scorers Card */}
-        <div className="glass-panel p-6 border border-slate-800 flex flex-col justify-between">
-          <div>
-            <h3 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
-              <Award className="w-5 h-5 text-amber-400" />
-              <span>Vua Phá Lưới (Top Ghi Bàn)</span>
-            </h3>
+        <div className="glass-panel p-6 border border-slate-800 flex flex-col justify-between h-full">
+            <div>
+              <h3 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
+                <Award className="w-5 h-5 text-amber-400" />
+                <span>Vua Phá Lưới (Top Ghi Bàn)</span>
+              </h3>
 
             {allScorers.length === 0 ? (
               <div className="text-center py-8 text-slate-500 text-sm">
@@ -166,7 +178,7 @@ export default function StandingsView({ players, matches, penalties }: Standings
                       </div>
                     </div>
 
-                    <div className="text-indigo-400 font-bold flex items-center gap-2 bg-indigo-500/10 px-3 py-1 rounded-full border border-indigo-500/20">
+                    <div className="text-cyan-400 font-bold flex items-center gap-2 bg-indigo-500/10 px-3 py-1 rounded-full border border-indigo-500/20">
                       <span>{player.calculatedGoals}</span>
                       <Goal className="w-4 h-4" />
                     </div>
@@ -179,7 +191,7 @@ export default function StandingsView({ players, matches, penalties }: Standings
                     <button
                       onClick={() => setScorerPage(p => Math.max(0, p - 1))}
                       disabled={scorerPage === 0}
-                      className="text-slate-400 hover:text-indigo-400 disabled:opacity-30 disabled:pointer-events-none p-1.5 rounded-lg bg-slate-800/50 hover:bg-slate-700 transition"
+                      className="text-slate-400 hover:text-cyan-400 disabled:opacity-30 disabled:pointer-events-none p-1.5 rounded-lg bg-slate-800/50 hover:bg-slate-700 transition"
                     >
                       <ChevronLeft className="w-4 h-4" />
                     </button>
@@ -189,7 +201,7 @@ export default function StandingsView({ players, matches, penalties }: Standings
                     <button
                       onClick={() => setScorerPage(p => Math.min(totalScorerPages - 1, p + 1))}
                       disabled={scorerPage === totalScorerPages - 1}
-                      className="text-slate-400 hover:text-indigo-400 disabled:opacity-30 disabled:pointer-events-none p-1.5 rounded-lg bg-slate-800/50 hover:bg-slate-700 transition"
+                      className="text-slate-400 hover:text-cyan-400 disabled:opacity-30 disabled:pointer-events-none p-1.5 rounded-lg bg-slate-800/50 hover:bg-slate-700 transition"
                     >
                       <ChevronRight className="w-4 h-4" />
                     </button>
@@ -201,27 +213,27 @@ export default function StandingsView({ players, matches, penalties }: Standings
         </div>
 
         {/* Round Mini Standings Component */}
-        <div className="glass-panel overflow-hidden border border-slate-800 flex flex-col">
-          <div className="bg-slate-900/40 border-b border-slate-800 px-6 py-4 flex items-center justify-between">
+        <div className="glass-panel overflow-hidden border border-slate-800 flex flex-col h-full">
+          <div className="bg-slate-900/40 border-b border-slate-800 px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between">
             <button 
               onClick={handlePrevRound}
               disabled={roundKeys.length <= 1}
-              className="text-slate-400 hover:text-indigo-400 disabled:opacity-30 disabled:pointer-events-none p-2 rounded-xl bg-slate-800/50 border border-slate-700 transition"
+              className="text-slate-400 hover:text-cyan-400 disabled:opacity-30 disabled:pointer-events-none p-2 rounded-xl bg-slate-800/50 border border-slate-700 transition"
             >
               <ChevronLeft className="w-5 h-5 pointer-events-none" />
             </button>
             <div className="text-center">
-              <h3 className="text-lg font-bold text-white">
+              <h3 className="text-sm sm:text-lg font-bold text-white">
                 {activeRound ? `Bảng Kết Quả Vòng ${activeRound}` : 'Bảng Kết Quả Vòng'}
               </h3>
-              <span className="text-[10px] text-indigo-400 bg-indigo-500/10 px-2.5 py-0.5 rounded-full mt-1.5 inline-block border border-indigo-500/20 font-medium">
+              <span className="text-[8px] sm:text-[10px] text-cyan-400 bg-indigo-500/10 px-2 sm:px-2.5 py-0.5 rounded-full mt-1.5 inline-block border border-indigo-500/20 font-medium">
                 Vòng đấu quyết định (+2, +1, 0đ BXH Tổng)
               </span>
             </div>
             <button 
               onClick={handleNextRound}
               disabled={roundKeys.length <= 1}
-              className="text-slate-400 hover:text-indigo-400 disabled:opacity-30 disabled:pointer-events-none p-2 rounded-xl bg-slate-800/50 border border-slate-700 transition"
+              className="text-slate-400 hover:text-cyan-400 disabled:opacity-30 disabled:pointer-events-none p-2 rounded-xl bg-slate-800/50 border border-slate-700 transition"
             >
               <ChevronRight className="w-5 h-5 pointer-events-none" />
             </button>
@@ -236,13 +248,14 @@ export default function StandingsView({ players, matches, penalties }: Standings
                   <th className="text-center">Ghi (GF)</th>
                   <th className="text-center">Thua (GA)</th>
                   <th className="text-center">Hiệu Số</th>
-                  <th className="text-center text-indigo-400 font-bold">Điểm</th>
+                  <th className="text-center text-amber-400 font-bold" title="Điểm Trận Đấu (Thắng 2, Hòa 1, Thua 0)">Điểm Vòng</th>
+                  <th className="text-center text-cyan-400 font-bold" title="Điểm xếp hạng tính vào BXH Tổng">Điểm BXH</th>
                 </tr>
               </thead>
               <tbody>
                 {activeRoundStandings.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-12 text-slate-500 italic">
+                    <td colSpan={7} className="py-12 text-slate-500 italic">
                       Chưa có kết quả thi đấu cho vòng này. Hãy ghi nhận kết quả tại mục "Kết Quả".
                     </td>
                   </tr>
@@ -251,14 +264,15 @@ export default function StandingsView({ players, matches, penalties }: Standings
                     const isRoundFirst = idx === 0;
                     return (
                       <tr key={t.team} className="transition-colors hover:bg-slate-900/20">
-                        <td className={`py-3.5 text-left font-bold ${isRoundFirst ? 'text-indigo-400' : 'text-white'}`}>
+                        <td className={`py-3.5 text-left font-bold ${isRoundFirst ? 'text-cyan-400' : 'text-white'}`}>
                           {t.team}
                         </td>
                         <td className="py-3.5 text-slate-300">{t.played}</td>
-                        <td className="py-3.5 text-indigo-400">{t.gf}</td>
+                        <td className="py-3.5 text-cyan-400">{t.gf}</td>
                         <td className="py-3.5 text-red-400">{t.ga}</td>
                         <td className="py-3.5 text-slate-300">{t.gd > 0 ? `+${t.gd}` : t.gd}</td>
-                        <td className="py-3.5 text-indigo-400 font-bold text-base">{t.matchPts}</td>
+                        <td className="py-3.5 text-amber-400 font-bold text-base">{t.matchPts}</td>
+                        <td className="py-3.5 text-cyan-400 font-bold text-base">{idx === 0 ? 2 : idx === 1 ? 1 : 0}</td>
                       </tr>
                     );
                   })
@@ -266,32 +280,84 @@ export default function StandingsView({ players, matches, penalties }: Standings
               </tbody>
             </table>
           </div>
-        </div>
-      </div>
+          </div>
 
-      {/* Telemetry Stats Panel */}
-      <div className="glass-panel p-6 border border-slate-800">
-        <h3 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
-          <BarChart3 className="w-5 h-5 text-indigo-400" />
-          <span>Thống Kê Toàn Giải Đấu</span>
-        </h3>
-        
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="bg-slate-900/60 p-4 rounded-xl border border-slate-800/80">
-            <div className="text-slate-400 text-xs md:text-sm font-medium">Tổng Số Trận</div>
-            <div className="text-2xl md:text-3xl font-black text-white mt-1.5">{totalMatches}</div>
+        {/* Golden Glove Card */}
+        <div className="glass-panel p-6 border border-slate-800 flex flex-col justify-between h-full">
+          <div>
+            <h3 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
+              <ShieldAlert className="w-5 h-5 text-cyan-400" />
+              <span>Găng Tay Vàng (Thủ Môn)</span>
+            </h3>
+
+            {allGoalkeepers.length === 0 ? (
+              <div className="text-center py-8 text-slate-500 text-sm">
+                Chưa có dữ liệu thủ môn.
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {allGoalkeepers.map((player, idx) => (
+                  <div key={player.id} className="flex items-center justify-between bg-slate-900/40 p-3 rounded-xl border border-slate-800">
+                    <div className="flex items-center gap-3">
+                      <div className="font-bold text-slate-500 text-sm w-4">{idx + 1}.</div>
+                      
+                      {player.image ? (
+                        <img 
+                          src={player.image} 
+                          alt={player.name} 
+                          className="w-10 h-10 rounded-full object-cover border border-slate-700" 
+                        />
+                      ) : (
+                        <div className="w-10 h-10 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-400 font-bold">
+                          {player.name.charAt(0)}
+                        </div>
+                      )}
+
+                      <div>
+                        <div className="text-white font-semibold text-sm md:text-base flex items-center gap-1.5">
+                          {player.name}
+                          {player.isCaptain && (
+                            <span className="bg-amber-500 text-slate-950 text-[10px] font-black px-1 rounded">C</span>
+                          )}
+                        </div>
+                        <div className="text-xs text-slate-400">{player.team}</div>
+                      </div>
+                    </div>
+
+                    <div className="text-red-400 font-bold flex items-center gap-2 bg-red-500/10 px-3 py-1 rounded-full border border-red-500/20" title="Số bàn thua">
+                      <span>{player.goalsConceded}</span>
+                      <ShieldAlert className="w-4 h-4" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
-          <div className="bg-slate-900/60 p-4 rounded-xl border border-slate-800/80">
-            <div className="text-slate-400 text-xs md:text-sm font-medium">Tổng Bàn Thắng</div>
-            <div className="text-2xl md:text-3xl font-black text-indigo-400 mt-1.5">{totalGoals}</div>
-          </div>
-          <div className="bg-slate-900/60 p-4 rounded-xl border border-slate-800/80">
-            <div className="text-slate-400 text-xs md:text-sm font-medium">Tổng Thẻ Vàng</div>
-            <div className="text-2xl md:text-3xl font-black text-amber-500 mt-1.5">{totalYellows}</div>
-          </div>
-          <div className="bg-slate-900/60 p-4 rounded-xl border border-slate-800/80">
-            <div className="text-slate-400 text-xs md:text-sm font-medium">Tổng Thẻ Đỏ</div>
-            <div className="text-2xl md:text-3xl font-black text-red-500 mt-1.5">{totalReds}</div>
+        </div>
+        {/* Telemetry Stats Panel */}
+        <div className="glass-panel p-6 border border-slate-800 flex flex-col justify-center h-full">
+          <h3 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
+            <BarChart3 className="w-5 h-5 text-cyan-400" />
+            <span>Thống Kê Toàn Giải Đấu</span>
+          </h3>
+          
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="bg-slate-900/60 p-4 rounded-xl border border-slate-800/80">
+              <div className="text-slate-400 text-xs md:text-sm font-medium">Tổng Số Trận</div>
+              <div className="text-2xl md:text-3xl font-black text-white mt-1.5">{totalMatches}</div>
+            </div>
+            <div className="bg-slate-900/60 p-4 rounded-xl border border-slate-800/80">
+              <div className="text-slate-400 text-xs md:text-sm font-medium">Tổng Bàn Thắng</div>
+              <div className="text-2xl md:text-3xl font-black text-cyan-400 mt-1.5">{totalGoals}</div>
+            </div>
+            <div className="bg-slate-900/60 p-4 rounded-xl border border-slate-800/80">
+              <div className="text-slate-400 text-xs md:text-sm font-medium">Tổng Thẻ Vàng</div>
+              <div className="text-2xl md:text-3xl font-black text-amber-500 mt-1.5">{totalYellows}</div>
+            </div>
+            <div className="bg-slate-900/60 p-4 rounded-xl border border-slate-800/80">
+              <div className="text-slate-400 text-xs md:text-sm font-medium">Tổng Thẻ Đỏ</div>
+              <div className="text-2xl md:text-3xl font-black text-red-500 mt-1.5">{totalReds}</div>
+            </div>
           </div>
         </div>
       </div>

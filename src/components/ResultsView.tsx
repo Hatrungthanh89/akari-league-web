@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Match, Penalty, Player, MatchEvent, EventType } from '../types';
 import { TEAMS } from '../data';
-import { PlusCircle, Target, Trash2, Calendar, ShieldAlert, Award, X, AlertOctagon, Newspaper } from 'lucide-react';
+import { PlusCircle, Target, Trash2, Calendar, ShieldAlert, Award, X, AlertOctagon, Newspaper, Edit2 } from 'lucide-react';
 
 interface ResultsViewProps {
   isAdmin: boolean;
@@ -9,6 +9,7 @@ interface ResultsViewProps {
   penalties: Penalty[];
   players: Player[];
   onAddMatch: (match: Omit<Match, 'id'>) => void;
+  onUpdateMatch: (id: string, updates: Partial<Match>) => void;
   onDeleteMatch: (id: string) => void;
   onAddPenalty: (penalty: Omit<Penalty, 'id'>) => void;
   onDeletePenalty: (id: string) => void;
@@ -21,6 +22,7 @@ export default function ResultsView({
   penalties,
   players,
   onAddMatch,
+  onUpdateMatch,
   onDeleteMatch,
   onAddPenalty,
   onDeletePenalty,
@@ -29,6 +31,7 @@ export default function ResultsView({
   // Modal states
   const [showMatchModal, setShowMatchModal] = useState(false);
   const [showPenaltyModal, setShowPenaltyModal] = useState(false);
+  const [editingMatchId, setEditingMatchId] = useState<string | null>(null);
 
   // Form states - Matches
   const [mRound, setMRound] = useState<number | ''>('');
@@ -102,6 +105,25 @@ export default function ResultsView({
     );
   };
 
+  const handleOpenMatchModal = (m?: Match) => {
+    if (m) {
+      setEditingMatchId(m.id);
+      setMRound(m.round);
+      setMTeamA(m.teamA);
+      setMTeamB(m.teamB);
+      setMScoreA(m.scoreA);
+      setMScoreB(m.scoreB);
+      setMEvents([...m.events]);
+    } else {
+      setEditingMatchId(null);
+      setMRound('');
+      setMScoreA('');
+      setMScoreB('');
+      setMEvents([]);
+    }
+    setShowMatchModal(true);
+  };
+
   const handleMatchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (mRound === '' || mScoreA === '' || mScoreB === '') return;
@@ -117,17 +139,38 @@ export default function ResultsView({
       return;
     }
 
-    onAddMatch({
-      round: Number(mRound),
-      teamA: mTeamA,
-      teamB: mTeamB,
-      scoreA: Number(mScoreA),
-      scoreB: Number(mScoreB),
-      events: mEvents,
-      date: new Date().toISOString().split('T')[0],
-    });
+    // Validate that event goals match the match score
+    const teamAGoals = mEvents.filter((e) => e.type === 'goal' && e.team === mTeamA).length;
+    const teamBGoals = mEvents.filter((e) => e.type === 'goal' && e.team === mTeamB).length;
+    if (teamAGoals !== Number(mScoreA) || teamBGoals !== Number(mScoreB)) {
+      if (!confirm(`⚠️ CẢNH BÁO: \nSố cầu thủ ghi bàn bạn vừa chọn (Đội nhà: ${teamAGoals}, Đội khách: ${teamBGoals}) ĐANG KHÔNG KHỚP với tỉ số trận đấu (${mScoreA} - ${mScoreB}).\n\nĐiều này sẽ làm danh sách Vua Phá Lưới bị thiếu! Bạn có chắc chắn muốn Lưu trận đấu này không? (Khuyên dùng: Hủy và nhập đủ người ghi bàn)`)) {
+        return;
+      }
+    }
+
+    if (editingMatchId) {
+      onUpdateMatch(editingMatchId, {
+        round: Number(mRound),
+        teamA: mTeamA,
+        teamB: mTeamB,
+        scoreA: Number(mScoreA),
+        scoreB: Number(mScoreB),
+        events: mEvents,
+      });
+    } else {
+      onAddMatch({
+        round: Number(mRound),
+        teamA: mTeamA,
+        teamB: mTeamB,
+        scoreA: Number(mScoreA),
+        scoreB: Number(mScoreB),
+        events: mEvents,
+        date: new Date().toISOString().split('T')[0],
+      });
+    }
 
     // Reset fields
+    setEditingMatchId(null);
     setMRound('');
     setMScoreA('');
     setMScoreB('');
@@ -177,7 +220,7 @@ export default function ResultsView({
             </button>
             
             <button
-              onClick={() => setShowMatchModal(true)}
+              onClick={() => handleOpenMatchModal()}
               className="btn-primary flex items-center gap-2 cursor-pointer"
             >
               <PlusCircle className="w-5 h-5 text-slate-900" />
@@ -242,17 +285,26 @@ export default function ResultsView({
                         className="glass-panel p-5 relative group flex flex-col border border-slate-900 hover:border-slate-800 transition"
                       >
                         {isAdmin && (
-                          <button
-                            onClick={() => {
-                              if (confirm('Xóa kết quả trận đấu này? Điểm số BXH và hiệu số các cầu thủ sẽ được tự động đảo lùi hoàn toàn.')) {
-                                onDeleteMatch(m.id);
-                              }
-                            }}
-                            className="absolute right-4 top-4 text-slate-500 hover:text-red-400 p-1.5 rounded bg-slate-900/40 transition cursor-pointer opacity-0 group-hover:opacity-100 duration-150"
-                            title="Xóa kết quả"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                          <div className="absolute right-4 top-4 flex gap-1 opacity-0 group-hover:opacity-100 transition duration-150">
+                            <button
+                              onClick={() => handleOpenMatchModal(m)}
+                              className="text-slate-500 hover:text-amber-400 p-1.5 rounded bg-slate-900/40 cursor-pointer"
+                              title="Sửa kết quả"
+                            >
+                              <Edit2 className="w-4 h-4" />
+                            </button>
+                            <button
+                              onClick={() => {
+                                if (confirm('Xóa kết quả trận đấu này? Điểm số BXH và hiệu số các cầu thủ sẽ được tự động đảo lùi hoàn toàn.')) {
+                                  onDeleteMatch(m.id);
+                                }
+                              }}
+                              className="text-slate-500 hover:text-red-400 p-1.5 rounded bg-slate-900/40 cursor-pointer"
+                              title="Xóa kết quả"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
                         )}
 
                         <div className="flex justify-between items-center w-full max-w-2xl mx-auto py-1">
@@ -357,7 +409,9 @@ export default function ResultsView({
               <X className="w-5 h-5" />
             </button>
 
-            <h3 className="text-2xl font-bold text-white mb-6">Nhập Kết Quả Trận Đấu</h3>
+            <h3 className="text-2xl font-bold text-white mb-6">
+              {editingMatchId ? 'Sửa Kết Quả Trận Đấu' : 'Nhập Kết Quả Trận Đấu'}
+            </h3>
 
             <form onSubmit={handleMatchSubmit} className="space-y-5">
               <div>
@@ -509,7 +563,7 @@ export default function ResultsView({
                   type="submit"
                   className="btn-primary w-full cursor-pointer font-bold"
                 >
-                  Xác Nhận & Sinh Bản Tin
+                  {editingMatchId ? 'Lưu Thay Đổi' : 'Xác Nhận & Sinh Bản Tin'}
                 </button>
               </div>
             </form>

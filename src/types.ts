@@ -9,6 +9,7 @@ export interface Player {
   goals: number;
   yellowCards: number;
   redCards: number;
+  cardTier?: 'base' | 'star' | 'legend'; // FUT Card Tier
 }
 
 export type EventType = 'goal' | 'yellow' | 'red';

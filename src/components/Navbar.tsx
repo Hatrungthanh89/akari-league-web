@@ -39,11 +39,11 @@ export default function Navbar({ currentTab, setCurrentTab, isAdmin, setIsAdmin 
       <nav className="glass-panel sticky top-4 z-40 mx-2 sm:mx-4 mt-2 sm:mt-4 px-3 sm:px-6 py-3 sm:py-4 flex justify-between items-center">
         {/* Logo */}
         <div className="flex items-center gap-3 cursor-pointer" onClick={() => setCurrentTab('standings')}>
-          <div className="bg-indigo-500/10 p-2 rounded-xl border border-indigo-500/20">
-            <Trophy className="w-6 h-6 text-indigo-400" />
+          <div className="bg-cyan-500/10 p-2 rounded-xl border border-cyan-500/20">
+            <Trophy className="w-6 h-6 text-cyan-400" />
           </div>
-          <h1 className="text-xl md:text-2xl font-black tracking-wider text-white">
-            RANDOM<span className="text-indigo-500">LEAGUE</span>
+          <h1 className="text-2xl md:text-3xl font-display font-black tracking-wider text-white italic">
+            AKARI<span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-indigo-500">LEAGUE</span>
           </h1>
         </div>
 
@@ -96,7 +96,7 @@ export default function Navbar({ currentTab, setCurrentTab, isAdmin, setIsAdmin 
 
           <button
             onClick={() => setIsOpen(true)}
-            className="text-2xl text-indigo-400 hover:text-indigo-300 p-1.5 rounded-xl bg-indigo-500/5 border border-indigo-500/10 cursor-pointer"
+            className="text-2xl text-cyan-400 hover:text-cyan-300 p-1.5 rounded-xl bg-cyan-500/5 border border-cyan-500/10 cursor-pointer"
           >
             <Menu className="w-6 h-6" />
           </button>
@@ -108,7 +108,7 @@ export default function Navbar({ currentTab, setCurrentTab, isAdmin, setIsAdmin 
         <div className="fixed inset-0 bg-slate-950/98 backdrop-blur-2xl z-50 flex flex-col items-center justify-center gap-8 text-xl font-medium">
           <button
             onClick={() => setIsOpen(false)}
-            className="absolute top-6 right-6 text-indigo-400 hover:text-indigo-300 p-2 rounded-full bg-indigo-500/5 border border-indigo-500/10 cursor-pointer"
+            className="absolute top-6 right-6 text-cyan-400 hover:text-cyan-300 p-2 rounded-full bg-cyan-500/5 border border-cyan-500/10 cursor-pointer"
           >
             <X className="w-6 h-6" />
           </button>
@@ -123,10 +123,10 @@ export default function Navbar({ currentTab, setCurrentTab, isAdmin, setIsAdmin 
                     setCurrentTab(item.id);
                     setIsOpen(false);
                   }}
-                  className={`flex items-center gap-3 py-2 px-4 rounded-xl transition-all ${
+                  className={`flex items-center gap-3 py-2 px-4 rounded-xl transition-all font-display uppercase tracking-widest ${
                     currentTab === item.id
-                      ? 'text-indigo-400 bg-indigo-500/10 font-bold px-6 border border-indigo-500/20'
-                      : 'text-slate-300 hover:text-indigo-400'
+                      ? 'text-cyan-400 bg-cyan-500/10 font-bold px-6 border border-cyan-500/20'
+                      : 'text-slate-300 hover:text-cyan-400'
                   }`}
                 >
                   <Icon className="w-5 h-5" />

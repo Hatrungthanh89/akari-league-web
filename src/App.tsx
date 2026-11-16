@@ -73,37 +73,7 @@ export default function App() {
     return key?.trim() || undefined;
   };
 
-  // One-time Migration from LocalStorage to Firebase
-  const handleMigrateData = async () => {
-    if (players.length > 0) {
-      alert("Dữ liệu trên Cloud đã có, không thể ghi đè!");
-      return;
-    }
-    
-    try {
-      const savedPlayers = JSON.parse(localStorage.getItem('rl_players') || JSON.stringify(INITIAL_PLAYERS));
-      const savedMatches = JSON.parse(localStorage.getItem('rl_matches') || JSON.stringify(INITIAL_MATCHES));
-      const savedPenalties = JSON.parse(localStorage.getItem('rl_penalties') || JSON.stringify(INITIAL_PENALTIES));
-      const savedFinances = JSON.parse(localStorage.getItem('rl_finances') || JSON.stringify(INITIAL_FINANCES));
-      const savedRules = JSON.parse(localStorage.getItem('rl_rules') || JSON.stringify(INITIAL_RULES));
-      const savedNews = JSON.parse(localStorage.getItem('rl_news') || JSON.stringify(INITIAL_NEWS));
 
-      const batch = writeBatch(db);
-      
-      savedPlayers.forEach((p: Player) => batch.set(doc(db, 'players', p.id), p));
-      savedMatches.forEach((m: Match) => batch.set(doc(db, 'matches', m.id), m));
-      savedPenalties.forEach((p: Penalty) => batch.set(doc(db, 'penalties', p.id), p));
-      savedFinances.forEach((f: Finance) => batch.set(doc(db, 'finances', f.id), f));
-      savedRules.forEach((r: Rule) => batch.set(doc(db, 'rules', r.id), r));
-      savedNews.forEach((n: News) => batch.set(doc(db, 'news', n.id), n));
-
-      await batch.commit();
-      alert("Đồng bộ dữ liệu cục bộ lên Cloud thành công!");
-    } catch (e) {
-      console.error(e);
-      alert("Có lỗi khi đồng bộ dữ liệu!");
-    }
-  };
 
   // Players
   const handleAddPlayer = async (newP: Omit<Player, 'id' | 'goals' | 'yellowCards' | 'redCards'>) => {
@@ -218,6 +188,53 @@ export default function App() {
     await batch.commit();
   };
 
+  const handleUpdateMatch = async (id: string, updates: Partial<Match>) => {
+    const oldMatch = matches.find((m) => m.id === id);
+    if (!oldMatch) return;
+
+    const newMatch = { ...oldMatch, ...updates } as Match;
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'matches', id), newMatch, { merge: true });
+
+    // recalculate player stats
+    const playerUpdates: { [key: string]: { goals: number, yellowCards: number, redCards: number } } = {};
+    
+    // Reverse old events
+    oldMatch.events.forEach(ev => {
+      if (!playerUpdates[ev.playerId]) {
+         const p = players.find(player => player.id === ev.playerId);
+         if(p) playerUpdates[ev.playerId] = { goals: p.goals||0, yellowCards: p.yellowCards||0, redCards: p.redCards||0 };
+      }
+      if(playerUpdates[ev.playerId]) {
+         if (ev.type === 'goal') playerUpdates[ev.playerId].goals = Math.max(0, playerUpdates[ev.playerId].goals - 1);
+         if (ev.type === 'yellow') playerUpdates[ev.playerId].yellowCards = Math.max(0, playerUpdates[ev.playerId].yellowCards - 1);
+         if (ev.type === 'red') playerUpdates[ev.playerId].redCards = Math.max(0, playerUpdates[ev.playerId].redCards - 1);
+      }
+    });
+
+    // Apply new events
+    if (updates.events) {
+       updates.events.forEach(ev => {
+          if (!playerUpdates[ev.playerId]) {
+             const p = players.find(player => player.id === ev.playerId);
+             if(p) playerUpdates[ev.playerId] = { goals: p.goals||0, yellowCards: p.yellowCards||0, redCards: p.redCards||0 };
+          }
+          if(playerUpdates[ev.playerId]) {
+             if (ev.type === 'goal') playerUpdates[ev.playerId].goals++;
+             if (ev.type === 'yellow') playerUpdates[ev.playerId].yellowCards++;
+             if (ev.type === 'red') playerUpdates[ev.playerId].redCards++;
+          }
+       });
+    }
+
+    Object.entries(playerUpdates).forEach(([playerId, stats]) => {
+      batch.set(doc(db, 'players', playerId), stats, { merge: true });
+    });
+
+    await batch.commit();
+  };
+
+
   const handleGenerateRoundSummary = async (round: number) => {
     const roundMatches = matches.filter(m => m.round === round);
     if (roundMatches.length === 0) {
@@ -316,18 +333,15 @@ export default function App() {
         return (
           <>
             {players.length === 0 && (
-              <div className="mb-6 bg-blue-900/40 border border-blue-500/50 p-4 rounded-xl text-center">
-                <p className="text-blue-200 mb-2">Chưa có dữ liệu trên Cloud (hoặc đang tải).</p>
-                <button onClick={handleMigrateData} className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white font-medium rounded-lg shadow">
-                  Bấm vào đây để đồng bộ dữ liệu cũ (từ máy tính) lên Cloud
-                </button>
+              <div className="mb-6 bg-blue-900/40 border border-blue-500/50 p-4 rounded-xl text-center animate-pulse">
+                <p className="text-blue-200">Đang tải dữ liệu từ Cloud, vui lòng chờ...</p>
               </div>
             )}
             <StandingsView players={players} matches={matches} penalties={penalties} />
           </>
         );
-      case 'players': return <PlayersView players={players} onAddPlayer={handleAddPlayer} onUpdatePlayer={handleUpdatePlayer} onDeletePlayer={handleDeletePlayer} />;
-      case 'results': return <ResultsView isAdmin={isAdmin} matches={matches} penalties={penalties} players={players} onAddMatch={handleAddMatch} onDeleteMatch={handleDeleteMatch} onAddPenalty={handleAddPenalty} onDeletePenalty={handleDeletePenalty} onGenerateRoundSummary={handleGenerateRoundSummary} />;
+      case 'players': return <PlayersView players={players} matches={matches} onAddPlayer={handleAddPlayer} onUpdatePlayer={handleUpdatePlayer} onDeletePlayer={handleDeletePlayer} />;
+      case 'results': return <ResultsView isAdmin={isAdmin} matches={matches} penalties={penalties} players={players} onAddMatch={handleAddMatch} onUpdateMatch={handleUpdateMatch} onDeleteMatch={handleDeleteMatch} onAddPenalty={handleAddPenalty} onDeletePenalty={handleDeletePenalty} onGenerateRoundSummary={handleGenerateRoundSummary} />;
       case 'finances': return <FinancesView isAdmin={isAdmin} finances={finances} onAddFinance={handleAddFinance} onDeleteFinance={handleDeleteFinance} />;
       case 'rules': return <RulesView rules={rules} onAddRule={handleAddRule} onUpdateRule={handleUpdateRule} onDeleteRule={handleDeleteRule} />;
       case 'news': return <NewsView news={news} onDeleteNews={handleDeleteNews} />;

@@ -1,33 +1,32 @@
 import React, { useState } from 'react';
-import { Player } from '../types';
+import { Player, Match } from '../types';
 import { TEAMS } from '../data';
 import { UserPlus, Shield, Zap, RefreshCw, Sparkles, SlidersHorizontal, Trash2, Edit2, User, Trophy, EyeOff } from 'lucide-react';
 
 interface PlayersViewProps {
   players: Player[];
+  matches: Match[];
   onAddPlayer: (player: Omit<Player, 'id' | 'goals' | 'yellowCards' | 'redCards'>) => void;
   onUpdatePlayer: (id: string, updates: Partial<Player>) => void;
   onDeletePlayer: (id: string) => void;
 }
 
-export default function PlayersView({ players, onAddPlayer, onUpdatePlayer, onDeletePlayer }: PlayersViewProps) {
-  // Filter states
+export default function PlayersView({ players, matches, onAddPlayer, onUpdatePlayer, onDeletePlayer }: PlayersViewProps) {
   const [teamFilter, setTeamFilter] = useState<'all' | string>('all');
   const [positionFilter, setPositionFilter] = useState<'all' | string>('all');
+  const [viewMode, setViewMode] = useState<'card' | 'lineup'>('card');
 
-  // Modal states
   const [showAddModal, setShowAddModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
 
-  // Form states - Add
   const [addName, setAddName] = useState('');
   const [addNumber, setAddNumber] = useState<number | ''>('');
   const [addTeam, setAddTeam] = useState('Sodapop');
   const [addPosition, setAddPosition] = useState('Tiền vệ');
   const [addIsCaptain, setAddIsCaptain] = useState(false);
   const [addImageBase64, setAddImageBase64] = useState('');
+  const [addCardTier, setAddCardTier] = useState<'base' | 'star' | 'legend'>('base');
 
-  // Form states - Edit
   const [editId, setEditId] = useState('');
   const [editName, setEditName] = useState('');
   const [editNumber, setEditNumber] = useState<number | ''>('');
@@ -35,9 +34,28 @@ export default function PlayersView({ players, onAddPlayer, onUpdatePlayer, onDe
   const [editPosition, setEditPosition] = useState('Tiền vệ');
   const [editIsCaptain, setEditIsCaptain] = useState(false);
   const [editImageBase64, setEditImageBase64] = useState('');
+  const [editCardTier, setEditCardTier] = useState<'base' | 'star' | 'legend'>('base');
 
-  // Sắp xếp: theo đội, rồi theo số áo
-  const sortedPlayers = [...players].sort((a, b) => {
+  const playerStatsMap: { [playerId: string]: { goals: number, yellow: number, red: number } } = {};
+  matches.forEach(m => {
+    m.events.forEach(ev => {
+      if (!playerStatsMap[ev.playerId]) {
+        playerStatsMap[ev.playerId] = { goals: 0, yellow: 0, red: 0 };
+      }
+      if (ev.type === 'goal') playerStatsMap[ev.playerId].goals++;
+      if (ev.type === 'yellow') playerStatsMap[ev.playerId].yellow++;
+      if (ev.type === 'red') playerStatsMap[ev.playerId].red++;
+    });
+  });
+
+  const playersWithStats = players.map(p => ({
+    ...p,
+    calculatedGoals: playerStatsMap[p.id]?.goals || 0,
+    calculatedYellowCards: playerStatsMap[p.id]?.yellow || 0,
+    calculatedRedCards: playerStatsMap[p.id]?.red || 0,
+  }));
+
+  const sortedPlayers = [...playersWithStats].sort((a, b) => {
     const teamOrder: { [key: string]: number } = { 'Sodapop': 0, 'Chiến Lang': 1, 'Youth Flowers': 2 };
     const aOrder = teamOrder[a.team] !== undefined ? teamOrder[a.team] : 99;
     const bOrder = teamOrder[b.team] !== undefined ? teamOrder[b.team] : 99;
@@ -51,19 +69,14 @@ export default function PlayersView({ players, onAddPlayer, onUpdatePlayer, onDe
     return matchesTeam && matchesPos;
   });
 
-  // Convert File to Base64
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>, isEdit: boolean) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
     const reader = new FileReader();
     reader.onloadend = () => {
       if (typeof reader.result === 'string') {
-        if (isEdit) {
-          setEditImageBase64(reader.result);
-        } else {
-          setAddImageBase64(reader.result);
-        }
+        if (isEdit) setEditImageBase64(reader.result);
+        else setAddImageBase64(reader.result);
       }
     };
     reader.readAsDataURL(file);
@@ -72,7 +85,6 @@ export default function PlayersView({ players, onAddPlayer, onUpdatePlayer, onDe
   const handleAddSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!addName.trim()) return;
-
     onAddPlayer({
       name: addName.trim(),
       number: addNumber === '' ? null : Number(addNumber),
@@ -80,33 +92,23 @@ export default function PlayersView({ players, onAddPlayer, onUpdatePlayer, onDe
       position: addPosition,
       isCaptain: addIsCaptain,
       image: addImageBase64,
+      cardTier: addCardTier,
     });
-
-    // Reset values
-    setAddName('');
-    setAddNumber('');
-    setAddTeam('Sodapop');
-    setAddPosition('Tiền vệ');
-    setAddIsCaptain(false);
-    setAddImageBase64('');
+    setAddName(''); setAddNumber(''); setAddTeam('Sodapop'); setAddPosition('Tiền vệ');
+    setAddIsCaptain(false); setAddImageBase64(''); setAddCardTier('base');
     setShowAddModal(false);
   };
 
   const handleEditClick = (p: Player) => {
-    setEditId(p.id);
-    setEditName(p.name);
-    setEditNumber(p.number || '');
-    setEditTeam(p.team);
-    setEditPosition(p.position || 'Tiền vệ');
-    setEditIsCaptain(!!p.isCaptain);
-    setEditImageBase64(p.image || '');
+    setEditId(p.id); setEditName(p.name); setEditNumber(p.number || '');
+    setEditTeam(p.team); setEditPosition(p.position || 'Tiền vệ'); setEditIsCaptain(!!p.isCaptain);
+    setEditImageBase64(p.image || ''); setEditCardTier(p.cardTier || 'base');
     setShowEditModal(true);
   };
 
   const handleEditSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!editName.trim()) return;
-
     onUpdatePlayer(editId, {
       name: editName.trim(),
       number: editNumber === '' ? null : Number(editNumber),
@@ -114,414 +116,258 @@ export default function PlayersView({ players, onAddPlayer, onUpdatePlayer, onDe
       position: editPosition,
       isCaptain: editIsCaptain,
       image: editImageBase64,
+      cardTier: editCardTier,
     });
-
     setShowEditModal(false);
   };
 
   const handleDeleteClick = (id: string, name: string) => {
-    if (confirm(`Bạn có chắc chắn muốn xóa cầu thủ "${name}"?`)) {
-      onDeletePlayer(id);
+    if (confirm(`Bạn có chắc muốn xóa cầu thủ "${name}"?`)) onDeletePlayer(id);
+  };
+
+  const getLineupPosition = (pos: string, idx: number, total: number) => {
+    const left = total === 1 ? 50 : 20 + (60 / (total - 1)) * idx;
+    switch(pos) {
+      case 'Thủ môn': return { top: '85%', left: '50%' };
+      case 'Hậu vệ': return { top: '65%', left: `${left}%` };
+      case 'Tiền vệ': return { top: '40%', left: `${left}%` };
+      case 'Tiền đạo': return { top: '15%', left: `${left}%` };
+      default: return { top: '50%', left: `${left}%` };
     }
   };
 
-  // Border style helper depending on Team
-  const getTeamBorderClass = (team: string) => {
-    switch (team) {
-      case 'Sodapop':
-        return 'border-emerald-500';
-      case 'Chiến Lang':
-        return 'border-orange-500';
-      case 'Youth Flowers':
-        return 'border-blue-500';
-      default:
-        return 'border-slate-500';
-    }
-  };
-
-  // Text color helper depending on Team
-  const getTeamTextClass = (team: string) => {
-    switch (team) {
-      case 'Sodapop':
-        return 'text-emerald-400';
-      case 'Chiến Lang':
-        return 'text-orange-400';
-      case 'Youth Flowers':
-        return 'text-blue-400';
-      default:
-        return 'text-slate-400';
-    }
-  };
-
-  // Position icon helper
-  const getPositionIcon = (pos: string) => {
-    switch (pos) {
-      case 'Thủ môn':
-        return <Shield className="w-4 h-4 text-slate-400" />;
-      case 'Hậu vệ':
-        return <Shield className="w-4 h-4 text-blue-400" />;
-      case 'Tiền vệ':
-        return <Sparkles className="w-4 h-4 text-emerald-400" />;
-      case 'Tiền đạo':
-        return <Zap className="w-4 h-4 text-orange-400" />;
-      default:
-        return <User className="w-4 h-4 text-slate-400" />;
-    }
+  const grouped = {
+    'Thủ môn': filteredPlayers.filter(p => p.position === 'Thủ môn'),
+    'Hậu vệ': filteredPlayers.filter(p => p.position === 'Hậu vệ'),
+    'Tiền vệ': filteredPlayers.filter(p => p.position === 'Tiền vệ'),
+    'Tiền đạo': filteredPlayers.filter(p => p.position === 'Tiền đạo'),
   };
 
   return (
     <div className="space-y-8 animate-fade-in-up">
-      {/* Page Header */}
       <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
         <div>
-          <h2 className="text-3xl font-extrabold text-white tracking-tight"> Danh Sách Cầu Thủ</h2>
-          <p className="text-slate-400 mt-1">Quản lý hồ sơ, số áo, vị trí thi đấu và cập nhật bàn thắng, thẻ phạt</p>
+          <h2 className="text-3xl font-extrabold text-white tracking-tight font-display uppercase text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-indigo-500">
+            Danh Sách Cầu Thủ
+          </h2>
+          <p className="text-slate-400 mt-1">Đội hình & Chỉ số phong độ chuyên nghiệp</p>
         </div>
-        <button
-          onClick={() => setShowAddModal(true)}
-          className="btn-primary flex items-center gap-2 max-w-fit cursor-pointer"
-        >
+        <button onClick={() => setShowAddModal(true)} className="btn-primary flex items-center gap-2 max-w-fit">
           <UserPlus className="w-5 h-5" />
           <span>Thêm Cầu Thủ</span>
         </button>
       </div>
 
-      {/* Filter Toolbar */}
-      <div className="glass-panel p-4 flex flex-wrap gap-4 items-center justify-between border border-slate-800">
-        <div className="flex flex-wrap gap-4 items-center">
+      <div className="glass-panel p-3 sm:p-4 flex flex-wrap gap-3 sm:gap-4 items-center justify-between">
+        <div className="flex flex-wrap gap-3 sm:gap-4 items-center w-full sm:w-auto">
           <div className="flex items-center gap-2 text-slate-400 text-sm font-medium">
             <SlidersHorizontal className="w-4 h-4" />
-            <span>Bộ lọc:</span>
+            <span>Lọc:</span>
           </div>
-
-          <select
-            value={teamFilter}
-            onChange={(e) => setTeamFilter(e.target.value)}
-            className="input-glass py-1.5 px-3 min-w-[150px] cursor-pointer"
-          >
-            <option value="all">Tất cả các đội</option>
-            {TEAMS.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
+          <select value={teamFilter} onChange={(e) => setTeamFilter(e.target.value)} className="input-glass py-1.5 px-3 min-w-[120px] sm:min-w-[150px] flex-1 sm:flex-initial">
+            <option value="all">Tất cả đội</option>
+            {TEAMS.map((t) => <option key={t} value={t}>{t}</option>)}
           </select>
-
-          <select
-            value={positionFilter}
-            onChange={(e) => setPositionFilter(e.target.value)}
-            className="input-glass py-1.5 px-3 min-w-[150px] cursor-pointer"
-          >
+          <select value={positionFilter} onChange={(e) => setPositionFilter(e.target.value)} className="input-glass py-1.5 px-3 min-w-[120px] sm:min-w-[150px] flex-1 sm:flex-initial">
             <option value="all">Tất cả vị trí</option>
             <option value="Thủ môn">Thủ môn</option>
             <option value="Hậu vệ">Hậu vệ</option>
             <option value="Tiền vệ">Tiền vệ</option>
             <option value="Tiền đạo">Tiền đạo</option>
           </select>
+          <div className="flex bg-slate-900/60 p-1 rounded-xl border border-slate-700/50 w-full sm:w-auto justify-center mt-1 sm:mt-0">
+            <button onClick={() => setViewMode('card')} className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${viewMode === 'card' ? 'bg-indigo-500/20 text-cyan-400 shadow-sm border border-cyan-500/30' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'}`}>
+              FUT Cards
+            </button>
+            <button onClick={() => setViewMode('lineup')} className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${viewMode === 'lineup' ? 'bg-indigo-500/20 text-cyan-400 shadow-sm border border-cyan-500/30' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'}`}>
+              Đội Hình 3D
+            </button>
+          </div>
         </div>
-
-        <span className="text-slate-400 text-sm font-medium bg-slate-900/40 px-3.5 py-1.5 rounded-full border border-slate-800">
-          Tổng cộng: <strong className="text-indigo-400 font-extrabold">{filteredPlayers.length}</strong> cầu thủ
-        </span>
       </div>
 
-      {/* Roster Grid */}
       {filteredPlayers.length === 0 ? (
-        <div className="glass-panel py-16 flex flex-col items-center justify-center text-center border border-dashed border-slate-800 text-slate-500">
+        <div className="glass-panel py-16 flex flex-col items-center justify-center text-center text-slate-500">
           <EyeOff className="w-12 h-12 text-slate-600 mb-3" />
-          <p className="text-base font-semibold">Không tìm thấy cầu thủ nào</p>
-          <p className="text-sm text-slate-500 mt-1">Độ lọc đội bóng hoặc vị trí đang chọn không có thành viên tương ứng.</p>
+          <p className="text-base font-semibold">Không tìm thấy cầu thủ</p>
         </div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      ) : viewMode === 'card' ? (
+        <div className="flex flex-wrap justify-center gap-8 py-8">
           {filteredPlayers.map((p) => {
-            const teamBorder = getTeamBorderClass(p.team);
-            const teamText = getTeamTextClass(p.team);
-
+            const tierClass = p.cardTier === 'legend' ? 'fut-card-legend' : p.cardTier === 'star' ? 'fut-card-star' : 'fut-card-base';
             return (
-              <div
-                key={p.id}
-                className="glass-panel p-5 flex flex-col items-center text-center relative group hover:scale-[1.02] transition-all duration-300 border border-slate-800 hover:border-slate-700"
-              >
-                {/* Actions (always visible for mobile/pc) */}
-                <div className="absolute top-4 right-4 flex gap-2 z-10">
-                  <button
-                    onClick={() => handleEditClick(p)}
-                    className="text-amber-400 hover:text-amber-300 p-1.5 rounded-md bg-slate-800 border border-slate-700 hover:bg-slate-700 transition cursor-pointer shadow"
-                    title="Sửa"
-                  >
-                    <Edit2 className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={() => handleDeleteClick(p.id, p.name)}
-                    className="text-red-400 hover:text-red-300 p-1.5 rounded-md bg-slate-800 border border-slate-700 hover:bg-slate-700 transition cursor-pointer shadow"
-                    title="Xóa"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+              <div key={p.id} className={`fut-card ${tierClass} group relative`}>
+                <div className="absolute top-2 right-2 flex gap-1 z-20 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                  <button onClick={() => handleEditClick(p)} className="p-1.5 bg-black/50 rounded text-amber-400 hover:bg-black"><Edit2 className="w-4 h-4"/></button>
+                  <button onClick={() => handleDeleteClick(p.id, p.name)} className="p-1.5 bg-black/50 rounded text-red-400 hover:bg-black"><Trash2 className="w-4 h-4"/></button>
                 </div>
-
-                {/* Jersey Badge */}
-                <div className="absolute top-4 left-4 bg-slate-900/80 text-slate-300 text-xs font-black w-8 h-8 rounded-full flex items-center justify-center border border-slate-800 shadow">
-                  #{p.number !== null ? p.number : '-'}
-                </div>
-
-                {/* Photo Roster */}
-                {p.image ? (
-                  <img
-                    src={p.image}
-                    alt={p.name}
-                    className={`w-24 h-24 rounded-full object-cover border-2 ${teamBorder} shadow-lg`}
-                  />
-                ) : (
-                  <div className={`w-24 h-24 rounded-full bg-slate-900 border-2 ${teamBorder} flex items-center justify-center text-slate-500 shadow-inner`}>
-                    <User className="w-12 h-12 text-slate-700" />
+                <div className="flex justify-between items-start text-sm">
+                  <div className="flex flex-col items-center">
+                    <span className="text-2xl font-black">{p.number || '-'}</span>
+                    <span className="text-[11px] tracking-wider">{p.position}</span>
                   </div>
-                )}
-
-                {/* Roster detail mapping */}
-                <h4 className="text-lg font-extrabold text-white mt-4 flex items-center justify-center gap-1.5">
-                  <span>{p.name}</span>
-                  {p.isCaptain && (
-                    <span className="bg-amber-500 text-slate-950 text-[10px] font-black px-1.5 py-0.5 rounded shadow-sm" title="Đội trưởng">C</span>
+                  <div className="text-right flex flex-col items-end">
+                    <span className="text-[11px] uppercase tracking-widest">{p.team}</span>
+                    {p.isCaptain && <div className="text-[9px] bg-amber-500 text-black px-1 mt-1 font-bold rounded">CAPTAIN</div>}
+                  </div>
+                </div>
+                <div className="flex-1 flex items-center justify-center my-1 z-10">
+                  {p.image ? (
+                    <div className="w-28 h-28 rounded-lg overflow-hidden border border-white/20 shadow-lg">
+                      <img src={p.image} className="w-full h-full object-cover" alt="" />
+                    </div>
+                  ) : (
+                    <User className="w-16 h-16 opacity-50" />
                   )}
-                </h4>
-
-                <p className={`text-sm font-semibold mt-1 ${teamText}`}>{p.team}</p>
-
-                <div className="text-slate-400 mt-2 text-xs flex items-center gap-1.5 bg-slate-900/20 px-3 py-1 rounded-full border border-slate-900/80">
-                  {getPositionIcon(p.position)}
-                  <span>{p.position || 'Chưa định nghĩa'}</span>
                 </div>
-
-                {/* Player stats indicators */}
-                <div className="grid grid-cols-3 gap-3 mt-5 pt-4 border-t border-slate-800/80 w-full justify-items-center text-center">
-                  <div className="flex flex-col items-center">
-                    <span className="text-sm" title="Bàn thắng">⚽</span>
-                    <span className="text-base font-bold text-white mt-1">{p.goals || 0}</span>
-                  </div>
-                  <div className="flex flex-col items-center">
-                    <span className="text-sm" title="Thẻ vàng">🟨</span>
-                    <span className="text-base font-bold text-amber-400 mt-1">{p.yellowCards || 0}</span>
-                  </div>
-                  <div className="flex flex-col items-center">
-                    <span className="text-sm" title="Thẻ đỏ">🟥</span>
-                    <span className="text-base font-bold text-red-500 mt-1">{p.redCards || 0}</span>
+                <div className="text-center z-10 mt-auto">
+                  <h3 className="font-black text-base uppercase tracking-wider mb-1.5 border-b border-current pb-1">{p.name}</h3>
+                  <div className="grid grid-cols-3 gap-1 text-sm font-bold mt-1">
+                    <div className="flex flex-col items-center">
+                      <span title="Bàn thắng">⚽</span>
+                      <span className="text-lg text-white">{p.calculatedGoals}</span>
+                    </div>
+                    <div className="flex flex-col items-center">
+                      <span title="Thẻ vàng">🟨</span>
+                      <span className="text-lg text-amber-400">{p.calculatedYellowCards}</span>
+                    </div>
+                    <div className="flex flex-col items-center">
+                      <span title="Thẻ đỏ">🟥</span>
+                      <span className="text-lg text-red-500">{p.calculatedRedCards}</span>
+                    </div>
                   </div>
                 </div>
               </div>
             );
           })}
         </div>
-      )}
-
-      {/* Add Player Modal */}
-      {showAddModal && (
-        <div className="fixed inset-0 modal-overlay z-50">
-          <div className="modal-content glass-panel w-full max-w-md p-6 relative border border-slate-800 bg-slate-950/95">
-            <h3 className="text-2xl font-bold text-white mb-6">Thêm Cầu Thủ Mới</h3>
-
-            <form onSubmit={handleAddSubmit} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs uppercase tracking-wider text-slate-400 font-bold mb-1.5">Tên cầu thủ</label>
-                  <input
-                    type="text"
-                    required
-                    value={addName}
-                    onChange={(e) => setAddName(e.target.value)}
-                    className="input-glass w-full py-2 px-3 font-medium"
-                    placeholder="VD: Tuấn Anh"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs uppercase tracking-wider text-slate-400 font-bold mb-1.5">Số áo</label>
-                  <input
-                    type="number"
-                    min={1}
-                    max={99}
-                    value={addNumber}
-                    onChange={(e) => setAddNumber(e.target.value === '' ? '' : Number(e.target.value))}
-                    className="input-glass w-full py-2 px-3 font-medium text-center"
-                    placeholder="Số"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs uppercase tracking-wider text-slate-400 font-bold mb-1.5">Đội bóng</label>
-                <select
-                  value={addTeam}
-                  onChange={(e) => setAddTeam(e.target.value)}
-                  className="input-glass w-full py-2 px-3 font-medium cursor-pointer"
-                >
-                  {TEAMS.map((t) => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs uppercase tracking-wider text-slate-400 font-bold mb-1.5">Vị trí thi đấu</label>
-                <select
-                  value={addPosition}
-                  onChange={(e) => setAddPosition(e.target.value)}
-                  className="input-glass w-full py-2 px-3 font-medium cursor-pointer"
-                >
-                  <option value="Thủ môn">Thủ môn</option>
-                  <option value="Hậu vệ">Hậu vệ</option>
-                  <option value="Tiền vệ">Tiền vệ</option>
-                  <option value="Tiền đạo">Tiền đạo</option>
-                </select>
-              </div>
-
-              <div className="flex items-center gap-2 bg-slate-900/40 p-3 rounded-lg border border-slate-900">
-                <input
-                  type="checkbox"
-                  id="p-captain"
-                  checked={addIsCaptain}
-                  onChange={(e) => setAddIsCaptain(e.target.checked)}
-                  className="w-4 h-4 cursor-pointer"
-                />
-                <label htmlFor="p-captain" className="text-sm text-slate-300 font-medium cursor-pointer select-none">
-                  Đặt làm đội trưởng (Captain)
-                </label>
-              </div>
-
-              <div>
-                <label className="block text-xs uppercase tracking-wider text-slate-400 font-bold mb-1.5">Ảnh đại diện</label>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => handleFileChange(e, false)}
-                  className="text-xs text-slate-400 file:mr-4 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-500/10 file:text-indigo-400 hover:file:bg-indigo-500/25 file:transition cursor-pointer"
-                />
-              </div>
-
-              <div className="flex gap-3 mt-6">
-                <button
-                  type="button"
-                  onClick={() => setShowAddModal(false)}
-                  className="btn-secondary w-full cursor-pointer"
-                >
-                  Hủy bỏ
-                </button>
-                <button
-                  type="submit"
-                  className="btn-primary w-full cursor-pointer"
-                >
-                  Xác nhận
-                </button>
-              </div>
-            </form>
+      ) : (
+        <div className="pitch-container mt-8 mb-16">
+          <div className="pitch">
+            <div className="pitch-lines"></div>
+            <div className="pitch-center-circle"></div>
+            <div className="pitch-center-line"></div>
+            {['Thủ môn', 'Hậu vệ', 'Tiền vệ', 'Tiền đạo'].map(pos => {
+              const posPlayers = grouped[pos as keyof typeof grouped];
+              return posPlayers.map((p, idx) => {
+                const coords = getLineupPosition(pos, idx, posPlayers.length);
+                return (
+                  <div key={p.id} className="player-marker group cursor-pointer" style={{ top: coords.top, left: coords.left }}>
+                    <div className="relative">
+                      {p.image ? (
+                        <div className={`w-14 h-14 rounded-full overflow-hidden border-3 shadow-xl shadow-black/50 ${p.cardTier==='legend'?'border-amber-400': p.cardTier==='star'?'border-purple-500' : 'border-cyan-400/60'}`}>
+                          <img src={p.image} alt={p.name} className="w-full h-full object-cover" />
+                        </div>
+                      ) : (
+                        <div className={`w-14 h-14 rounded-full flex items-center justify-center font-bold text-lg shadow-xl border-3 ${p.cardTier==='legend'?'bg-amber-400 border-white text-black': p.cardTier==='star'?'bg-purple-600 border-cyan-400 text-white' : 'bg-slate-800 border-slate-400 text-white'}`}>
+                          {p.number || p.name.charAt(0)}
+                        </div>
+                      )}
+                      <div className={`absolute -top-1 -right-1 w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black shadow-lg ${p.cardTier==='legend'?'bg-amber-400 text-black border border-white': p.cardTier==='star'?'bg-purple-500 text-white border border-cyan-300' : 'bg-slate-700 text-white border border-slate-500'}`}>
+                        {p.number || '-'}
+                      </div>
+                    </div>
+                    <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap bg-black/80 px-2 py-0.5 rounded text-[10px] font-bold text-white border border-white/10">
+                      {p.name}
+                    </div>
+                    {/* Hover Card */}
+                    <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50 w-48">
+                      <div className="glass-panel p-3 text-center">
+                        <div className="font-display font-bold text-cyan-400">{p.name}</div>
+                        <div className="text-xs text-slate-300">{p.team} - {p.position}</div>
+                        <div className="grid grid-cols-3 gap-1 mt-2 text-xs border-t border-white/10 pt-2">
+                           <div>⚽ {p.calculatedGoals}</div>
+                           <div>🟨 {p.calculatedYellowCards}</div>
+                           <div>🟥 {p.calculatedRedCards}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              });
+            })}
           </div>
         </div>
       )}
 
-      {/* Edit Player Modal */}
-      {showEditModal && (
-        <div className="fixed inset-0 modal-overlay z-50">
-          <div className="modal-content glass-panel w-full max-w-md p-6 relative border border-slate-800 bg-slate-950/95">
-            <h3 className="text-2xl font-bold text-white mb-6">Sửa Cầu Thủ</h3>
+      {(showAddModal || showEditModal) && (() => {
+        const isEdit = showEditModal;
+        const handleSubmit = isEdit ? handleEditSubmit : handleAddSubmit;
+        const title = isEdit ? 'Sửa Cầu Thủ' : 'Thêm Cầu Thủ Mới';
+        
+        const name = isEdit ? editName : addName;
+        const setName = isEdit ? setEditName : setAddName;
+        const number = isEdit ? editNumber : addNumber;
+        const setNumber = isEdit ? setEditNumber : setAddNumber;
+        const team = isEdit ? editTeam : addTeam;
+        const setTeam = isEdit ? setEditTeam : setAddTeam;
+        const position = isEdit ? editPosition : addPosition;
+        const setPosition = isEdit ? setEditPosition : setAddPosition;
+        const isCap = isEdit ? editIsCaptain : addIsCaptain;
+        const setIsCap = isEdit ? setEditIsCaptain : setAddIsCaptain;
+        const tier = isEdit ? editCardTier : addCardTier;
+        const setTier = isEdit ? setEditCardTier : setAddCardTier;
+        const image = isEdit ? editImageBase64 : addImageBase64;
+        const close = () => isEdit ? setShowEditModal(false) : setShowAddModal(false);
 
-            <form onSubmit={handleEditSubmit} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs uppercase tracking-wider text-slate-400 font-bold mb-1.5">Tên cầu thủ</label>
-                  <input
-                    type="text"
-                    required
-                    value={editName}
-                    onChange={(e) => setEditName(e.target.value)}
-                    className="input-glass w-full py-2 px-3 font-medium"
-                  />
+        return (
+          <div className="fixed inset-0 modal-overlay z-50 flex items-center justify-center p-4">
+            <div className="modal-content w-full max-w-md p-4 sm:p-6 relative max-h-[90vh] overflow-y-auto">
+              <h3 className="text-xl sm:text-2xl font-bold text-white mb-4 sm:mb-6 font-display uppercase tracking-wider">{title}</h3>
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                  <div>
+                    <label className="block text-xs uppercase text-slate-400 font-bold mb-1">Tên</label>
+                    <input type="text" required value={name} onChange={e => setName(e.target.value)} className="input-glass w-full py-2 px-3"/>
+                  </div>
+                  <div>
+                    <label className="block text-xs uppercase text-slate-400 font-bold mb-1">Số áo</label>
+                    <input type="number" value={number} onChange={e => setNumber(e.target.value ? Number(e.target.value) : '')} className="input-glass w-full py-2 px-3"/>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                  <div>
+                    <label className="block text-xs uppercase text-slate-400 font-bold mb-1">Đội bóng</label>
+                    <select value={team} onChange={e => setTeam(e.target.value)} className="input-glass w-full py-2 px-3">
+                      {TEAMS.map(t => <option key={t} value={t}>{t}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs uppercase text-slate-400 font-bold mb-1">Vị trí</label>
+                    <select value={position} onChange={e => setPosition(e.target.value)} className="input-glass w-full py-2 px-3">
+                      <option value="Thủ môn">Thủ môn</option>
+                      <option value="Hậu vệ">Hậu vệ</option>
+                      <option value="Tiền vệ">Tiền vệ</option>
+                      <option value="Tiền đạo">Tiền đạo</option>
+                    </select>
+                  </div>
                 </div>
                 <div>
-                  <label className="block text-xs uppercase tracking-wider text-slate-400 font-bold mb-1.5">Số áo</label>
-                  <input
-                    type="number"
-                    min={1}
-                    max={99}
-                    value={editNumber}
-                    onChange={(e) => setEditNumber(e.target.value === '' ? '' : Number(e.target.value))}
-                    className="input-glass w-full py-2 px-3 font-medium text-center"
-                  />
+                  <label className="block text-xs uppercase text-slate-400 font-bold mb-1">Cấp độ Thẻ (FUT Tier)</label>
+                  <select value={tier} onChange={e => setTier(e.target.value as any)} className="input-glass w-full py-2 px-3">
+                    <option value="base">Thường (Base)</option>
+                    <option value="star">Ngôi sao (Star)</option>
+                    <option value="legend">Huyền thoại (Legend)</option>
+                  </select>
                 </div>
-              </div>
-
-              <div>
-                <label className="block text-xs uppercase tracking-wider text-slate-400 font-bold mb-1.5">Đội bóng (Chuyển nhượng)</label>
-                <select
-                  value={editTeam}
-                  onChange={(e) => setEditTeam(e.target.value)}
-                  className="input-glass w-full py-2 px-3 font-medium cursor-pointer"
-                >
-                  {TEAMS.map((t) => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs uppercase tracking-wider text-slate-400 font-bold mb-1.5">Vị trí thi đấu</label>
-                <select
-                  value={editPosition}
-                  onChange={(e) => setEditPosition(e.target.value)}
-                  className="input-glass w-full py-2 px-3 font-medium cursor-pointer"
-                >
-                  <option value="Thủ môn">Thủ môn</option>
-                  <option value="Hậu vệ">Hậu vệ</option>
-                  <option value="Tiền vệ">Tiền vệ</option>
-                  <option value="Tiền đạo">Tiền đạo</option>
-                </select>
-              </div>
-
-              <div className="flex items-center gap-2 bg-slate-900/40 p-3 rounded-lg border border-slate-900">
-                <input
-                  type="checkbox"
-                  id="e-captain"
-                  checked={editIsCaptain}
-                  onChange={(e) => setEditIsCaptain(e.target.checked)}
-                  className="w-4 h-4 cursor-pointer"
-                />
-                <label htmlFor="e-captain" className="text-sm text-slate-300 font-medium cursor-pointer select-none">
-                  Đặt làm đội trưởng (Captain)
-                </label>
-              </div>
-
-              <div>
-                <label className="block text-xs uppercase tracking-wider text-slate-400 font-bold mb-1.5">Thay ảnh đại diện</label>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => handleFileChange(e, true)}
-                  className="text-xs text-slate-400 file:mr-4 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-amber-500/10 file:text-amber-400 hover:file:bg-amber-500/25 file:transition cursor-pointer"
-                />
-              </div>
-
-              <div className="flex gap-3 mt-6">
-                <button
-                  type="button"
-                  onClick={() => setShowEditModal(false)}
-                  className="btn-secondary w-full cursor-pointer"
-                >
-                  Hủy bỏ
-                </button>
-                <button
-                  type="submit"
-                  className="btn-primary w-full cursor-pointer !bg-amber-600 hover:!bg-amber-500 text-slate-950 font-bold"
-                >
-                  Cập Nhật
-                </button>
-              </div>
-            </form>
+                <div className="flex items-center gap-2 mt-4">
+                  <input type="checkbox" id="isCap" checked={isCap} onChange={e => setIsCap(e.target.checked)} className="w-4 h-4"/>
+                  <label htmlFor="isCap" className="text-sm font-medium text-slate-300">Là Đội Trưởng (C)</label>
+                </div>
+                <div>
+                  <label className="block text-xs uppercase text-slate-400 font-bold mb-1">Ảnh đại diện</label>
+                  <input type="file" accept="image/*" onChange={e => handleFileChange(e, isEdit)} className="text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-500/20 file:text-cyan-400 hover:file:bg-indigo-500/30"/>
+                  {image && <img src={image} className="w-16 h-16 rounded mt-2 object-cover border border-slate-700"/>}
+                </div>
+                <div className="flex justify-end gap-3 mt-8 pt-4 border-t border-white/10">
+                  <button type="button" onClick={close} className="btn-secondary">Hủy</button>
+                  <button type="submit" className="btn-primary">Lưu Thay Đổi</button>
+                </div>
+              </form>
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 }

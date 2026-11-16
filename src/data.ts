@@ -240,7 +240,11 @@ export function calculateLeagueRankings(matches: Match[], penalties: Penalty[]):
     });
 
     // Sort teams for this round
+    // Teams that didn't play (played=0) are always ranked LAST
     const sortedRoundTeams = Object.values(roundState).sort((a, b) => {
+      // Teams that didn't play should always be at the bottom
+      if (a.played === 0 && b.played > 0) return 1;
+      if (b.played === 0 && a.played > 0) return -1;
       if (b.matchPts !== a.matchPts) return b.matchPts - a.matchPts;
       if (b.gd !== a.gd) return b.gd - a.gd;
       if (b.gf !== a.gf) return b.gf - a.gf;
