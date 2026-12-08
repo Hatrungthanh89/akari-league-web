@@ -35,30 +35,30 @@ export default function ResultsView({
 
   // Form states - Matches
   const [mRound, setMRound] = useState<number | ''>('');
-  const [mTeamA, setMTeamA] = useState('Sodapop');
-  const [mTeamB, setMTeamB] = useState('Chiến Lang');
+  const [mTeamA, setMTeamA] = useState('Warrious FC');
+  const [mTeamB, setMTeamB] = useState('Phantoms FC');
   const [mScoreA, setMScoreA] = useState<number | ''>('');
   const [mScoreB, setMScoreB] = useState<number | ''>('');
   const [mEvents, setMEvents] = useState<MatchEvent[]>([]);
 
   // Form states - Penalties
   const [pRound, setPRound] = useState<number | ''>('');
-  const [pTeamA, setPTeamA] = useState('Sodapop');
-  const [pTeamB, setPTeamB] = useState('Chiến Lang');
+  const [pTeamA, setPTeamA] = useState('Warrious FC');
+  const [pTeamB, setPTeamB] = useState('Phantoms FC');
   const [pScoreA, setPScoreA] = useState<number | ''>('');
   const [pScoreB, setPScoreB] = useState<number | ''>('');
 
   // Handle Team A same as Team B checks
   useEffect(() => {
     if (mTeamA === mTeamB) {
-      const remaining = TEAMS.find((t) => t !== mTeamA) || 'Chiến Lang';
+      const remaining = TEAMS.find((t) => t !== mTeamA) || 'Phantoms FC';
       setMTeamB(remaining);
     }
   }, [mTeamA]);
 
   useEffect(() => {
     if (pTeamA === pTeamB) {
-      const remaining = TEAMS.find((t) => t !== pTeamA) || 'Chiến Lang';
+      const remaining = TEAMS.find((t) => t !== pTeamA) || 'Phantoms FC';
       setPTeamB(remaining);
     }
   }, [pTeamA]);

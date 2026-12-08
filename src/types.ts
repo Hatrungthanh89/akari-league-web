@@ -2,7 +2,7 @@ export interface Player {
   id: string;
   name: string;
   number: number | null;
-  team: string; // 'Sodapop' | 'Chiến Lang' | 'Youth Flowers'
+  team: string; // 'Warrious FC' | 'Phantoms FC' | 'SodaPop FC'
   position: string; // 'Thủ môn' | 'Hậu vệ' | 'Tiền vệ' | 'Tiền đạo'
   isCaptain: boolean;
   image?: string; // base64 representation or fallback

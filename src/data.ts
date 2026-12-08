@@ -1,51 +1,51 @@
 import { Player, Match, Penalty, Finance, Rule, News, TeamStanding, RoundTeamStanding, MatchEvent, NewsComment } from './types';
 
-export const TEAMS = ['Sodapop', 'Chiến Lang', 'Youth Flowers'];
+export const TEAMS = ['Warrious FC', 'Phantoms FC', 'SodaPop FC'];
 
 export const INITIAL_PLAYERS: Player[] = [
-  // Sodapop (12 players)
-  { id: 'p1', name: 'Hoàng Huy', number: 1, team: 'Sodapop', position: 'Tiền đạo', isCaptain: true, goals: 3, yellowCards: 1, redCards: 0 },
-  { id: 'p2', name: 'Thanh Tân', number: 2, team: 'Sodapop', position: 'Tiền đạo', isCaptain: false, goals: 4, yellowCards: 0, redCards: 0 },
-  { id: 'p3', name: 'Nguyên', number: 3, team: 'Sodapop', position: 'Thủ môn', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
-  { id: 'p4', name: 'Du', number: 4, team: 'Sodapop', position: 'Hậu vệ', isCaptain: false, goals: 1, yellowCards: 2, redCards: 0 },
-  { id: 'p_sp_5', name: 'Trí Già', number: 5, team: 'Sodapop', position: 'Hậu vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
-  { id: 'p_sp_6', name: 'Bee', number: 6, team: 'Sodapop', position: 'Tiền vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
-  { id: 'p_sp_7', name: 'Linh', number: 7, team: 'Sodapop', position: 'Tiền vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
-  { id: 'p_sp_8', name: 'Quân', number: 8, team: 'Sodapop', position: 'Hậu vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
-  { id: 'p_sp_9', name: 'Vương', number: 9, team: 'Sodapop', position: 'Tiền vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
-  { id: 'p_sp_10', name: 'Dân', number: 10, team: 'Sodapop', position: 'Hậu vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
-  { id: 'p_sp_11', name: 'Trí Gây Mê', number: 11, team: 'Sodapop', position: 'Tiền vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
-  { id: 'p_sp_12', name: 'Ấn', number: 12, team: 'Sodapop', position: 'Hậu vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
+  // SodaPop FC (12 players)
+  { id: 'p1', name: 'Hoàng Huy', number: 1, team: 'SodaPop FC', position: 'Tiền đạo', isCaptain: true, goals: 0, yellowCards: 0, redCards: 0 },
+  { id: 'p2', name: 'Thanh Tân', number: 2, team: 'SodaPop FC', position: 'Tiền đạo', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
+  { id: 'p3', name: 'Nguyên', number: 3, team: 'SodaPop FC', position: 'Thủ môn', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
+  { id: 'p4', name: 'Du', number: 4, team: 'SodaPop FC', position: 'Hậu vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
+  { id: 'p_sp_5', name: 'Trí Già', number: 5, team: 'SodaPop FC', position: 'Hậu vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
+  { id: 'p_sp_6', name: 'Bee', number: 6, team: 'SodaPop FC', position: 'Tiền vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
+  { id: 'p_sp_7', name: 'Linh', number: 7, team: 'SodaPop FC', position: 'Tiền vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
+  { id: 'p_sp_8', name: 'Quân', number: 8, team: 'SodaPop FC', position: 'Hậu vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
+  { id: 'p_sp_9', name: 'Vương', number: 9, team: 'SodaPop FC', position: 'Tiền vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
+  { id: 'p_sp_10', name: 'Dân', number: 10, team: 'SodaPop FC', position: 'Hậu vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
+  { id: 'p_sp_11', name: 'Trí Gây Mê', number: 11, team: 'SodaPop FC', position: 'Tiền vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
+  { id: 'p_sp_12', name: 'Ấn', number: 12, team: 'SodaPop FC', position: 'Hậu vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
 
-  // Chiến Lang (13 players)
-  { id: 'p5', name: 'Bình', number: 1, team: 'Chiến Lang', position: 'Tiền đạo', isCaptain: true, goals: 5, yellowCards: 0, redCards: 0 },
-  { id: 'p6', name: 'Anh Tú', number: 2, team: 'Chiến Lang', position: 'Tiền vệ', isCaptain: false, goals: 2, yellowCards: 1, redCards: 0 },
-  { id: 'p7', name: 'Only', number: 3, team: 'Chiến Lang', position: 'Hậu vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 1 },
-  { id: 'p8', name: 'Mỹ', number: 4, team: 'Chiến Lang', position: 'Thủ môn', isCaptain: false, goals: 0, yellowCards: 1, redCards: 0 },
-  { id: 'p_cl_5', name: 'Tâm Thái', number: 5, team: 'Chiến Lang', position: 'Tiền vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
-  { id: 'p_cl_6', name: 'Vinh', number: 6, team: 'Chiến Lang', position: 'Hậu vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
-  { id: 'p_cl_7', name: 'Nghĩa', number: 7, team: 'Chiến Lang', position: 'Hậu vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
-  { id: 'p_cl_8', name: 'Thành', number: 8, team: 'Chiến Lang', position: 'Hậu vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
-  { id: 'p_cl_9', name: 'Bảo', number: 9, team: 'Chiến Lang', position: 'Tiền vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
-  { id: 'p_cl_10', name: 'Nhật Hòa', number: 10, team: 'Chiến Lang', position: 'Tiền vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
-  { id: 'p_cl_11', name: 'Đức', number: 11, team: 'Chiến Lang', position: 'Tiền đạo', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
-  { id: 'p_cl_12', name: 'Minh Nghi', number: 12, team: 'Chiến Lang', position: 'Hậu vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
-  { id: 'p_cl_13', name: 'Quý', number: 13, team: 'Chiến Lang', position: 'Tiền vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
+  // Warrious FC (13 players)
+  { id: 'p5', name: 'Bình', number: 1, team: 'Warrious FC', position: 'Tiền đạo', isCaptain: true, goals: 0, yellowCards: 0, redCards: 0 },
+  { id: 'p6', name: 'Anh Tú', number: 2, team: 'Warrious FC', position: 'Tiền vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
+  { id: 'p7', name: 'Only', number: 3, team: 'Warrious FC', position: 'Hậu vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
+  { id: 'p8', name: 'Mỹ', number: 4, team: 'Warrious FC', position: 'Thủ môn', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
+  { id: 'p_cl_5', name: 'Tâm Thái', number: 5, team: 'Warrious FC', position: 'Tiền vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
+  { id: 'p_cl_6', name: 'Vinh', number: 6, team: 'Warrious FC', position: 'Hậu vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
+  { id: 'p_cl_7', name: 'Nghĩa', number: 7, team: 'Warrious FC', position: 'Hậu vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
+  { id: 'p_cl_8', name: 'Thành', number: 8, team: 'Warrious FC', position: 'Hậu vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
+  { id: 'p_cl_9', name: 'Bảo', number: 9, team: 'Warrious FC', position: 'Tiền vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
+  { id: 'p_cl_10', name: 'Nhật Hòa', number: 10, team: 'Warrious FC', position: 'Tiền vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
+  { id: 'p_cl_11', name: 'Đức', number: 11, team: 'Warrious FC', position: 'Tiền đạo', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
+  { id: 'p_cl_12', name: 'Minh Nghi', number: 12, team: 'Warrious FC', position: 'Hậu vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
+  { id: 'p_cl_13', name: 'Quý', number: 13, team: 'Warrious FC', position: 'Tiền vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
 
-  // Youth Flowers (13 players)
-  { id: 'p_yf_1', name: 'Hùng Anh', number: 1, team: 'Youth Flowers', position: 'Tiền vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
-  { id: 'p9', name: 'Dương Vũ', number: 2, team: 'Youth Flowers', position: 'Tiền vệ', isCaptain: true, goals: 1, yellowCards: 0, redCards: 0 },
-  { id: 'p_yf_3', name: 'Tuấn Anh', number: 3, team: 'Youth Flowers', position: 'Hậu vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
-  { id: 'p_yf_4', name: 'Tài', number: 4, team: 'Youth Flowers', position: 'Hậu vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
-  { id: 'p_yf_5', name: 'Phát', number: 5, team: 'Youth Flowers', position: 'Hậu vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
-  { id: 'p_yf_6', name: 'Khoa', number: 6, team: 'Youth Flowers', position: 'Tiền vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
-  { id: 'p_yf_7', name: 'Dũng', number: 7, team: 'Youth Flowers', position: 'Tiền vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
-  { id: 'p_yf_8', name: 'Hào', number: 8, team: 'Youth Flowers', position: 'Hậu vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
-  { id: 'p_yf_9', name: 'Tuyên', number: 9, team: 'Youth Flowers', position: 'Tiền vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
-  { id: 'p10', name: 'Nam Khánh', number: 10, team: 'Youth Flowers', position: 'Tiền đạo', isCaptain: false, goals: 6, yellowCards: 1, redCards: 0 },
-  { id: 'p11', name: 'Tùng', number: 11, team: 'Youth Flowers', position: 'Tiền vệ', isCaptain: false, goals: 0, yellowCards: 3, redCards: 0 },
-  { id: 'p12', name: 'Trọng Phú', number: 12, team: 'Youth Flowers', position: 'Thủ môn', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
-  { id: 'p_yf_13', name: 'Dũng Già', number: 13, team: 'Youth Flowers', position: 'Tiền đạo', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 }
+  // Phantoms FC (13 players)
+  { id: 'p_yf_1', name: 'Hùng Anh', number: 1, team: 'Phantoms FC', position: 'Tiền vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
+  { id: 'p9', name: 'Dương Vũ', number: 2, team: 'Phantoms FC', position: 'Tiền vệ', isCaptain: true, goals: 0, yellowCards: 0, redCards: 0 },
+  { id: 'p_yf_3', name: 'Tuấn Anh', number: 3, team: 'Phantoms FC', position: 'Hậu vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
+  { id: 'p_yf_4', name: 'Tài', number: 4, team: 'Phantoms FC', position: 'Hậu vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
+  { id: 'p_yf_5', name: 'Phát', number: 5, team: 'Phantoms FC', position: 'Hậu vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
+  { id: 'p_yf_6', name: 'Khoa', number: 6, team: 'Phantoms FC', position: 'Tiền vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
+  { id: 'p_yf_7', name: 'Dũng', number: 7, team: 'Phantoms FC', position: 'Tiền vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
+  { id: 'p_yf_8', name: 'Hào', number: 8, team: 'Phantoms FC', position: 'Hậu vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
+  { id: 'p_yf_9', name: 'Tuyên', number: 9, team: 'Phantoms FC', position: 'Tiền vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
+  { id: 'p10', name: 'Nam Khánh', number: 10, team: 'Phantoms FC', position: 'Tiền đạo', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
+  { id: 'p11', name: 'Tùng', number: 11, team: 'Phantoms FC', position: 'Tiền vệ', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
+  { id: 'p12', name: 'Trọng Phú', number: 12, team: 'Phantoms FC', position: 'Thủ môn', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 },
+  { id: 'p_yf_13', name: 'Dũng Già', number: 13, team: 'Phantoms FC', position: 'Tiền đạo', isCaptain: false, goals: 0, yellowCards: 0, redCards: 0 }
 ];
 
 export const INITIAL_RULES: Rule[] = [
@@ -67,106 +67,18 @@ export const INITIAL_RULES: Rule[] = [
 ];
 
 export const INITIAL_FINANCES: Finance[] = [
-  { id: 'f1', date: '2026-06-01', content: 'Đóng tiền quỹ tháng 6 - Đội Sodapop', revenue: 1500000, expense: 0 },
-  { id: 'f2', date: '2026-06-01', content: 'Đóng tiền quỹ tháng 6 - Đội Chiến Lang', revenue: 1500000, expense: 0 },
-  { id: 'f3', date: '2026-06-02', content: 'Đóng tiền quỹ tháng 6 - Đội Youth Flowers', revenue: 1500000, expense: 0 },
+  { id: 'f1', date: '2026-06-01', content: 'Đóng tiền quỹ tháng 6 - Đội SodaPop FC', revenue: 1500000, expense: 0 },
+  { id: 'f2', date: '2026-06-01', content: 'Đóng tiền quỹ tháng 6 - Đội Warrious FC', revenue: 1500000, expense: 0 },
+  { id: 'f3', date: '2026-06-02', content: 'Đóng tiền quỹ tháng 6 - Đội Phantoms FC', revenue: 1500000, expense: 0 },
   { id: 'f4', date: '2026-06-05', content: 'Thanh toán tiền thuê sân vận động tháng 6', revenue: 0, expense: 2100000 },
   { id: 'f5', date: '2026-06-08', content: 'Mua nước khoáng uống tập trung và túi chườm lạnh vòng 1', revenue: 0, expense: 280000 }
 ];
 
-export const INITIAL_MATCHES: Match[] = [
-  {
-    id: 'm1',
-    round: 1,
-    teamA: 'Sodapop',
-    teamB: 'Chiến Lang',
-    scoreA: 3,
-    scoreB: 2,
-    date: '2026-06-08',
-    events: [
-      { team: 'Sodapop', playerId: 'p1', type: 'goal' },
-      { team: 'Sodapop', playerId: 'p2', type: 'goal' },
-      { team: 'Chiến Lang', playerId: 'p5', type: 'goal' },
-      { team: 'Sodapop', playerId: 'p1', type: 'goal' },
-      { team: 'Chiến Lang', playerId: 'p6', type: 'goal' },
-      { team: 'Sodapop', playerId: 'p4', type: 'yellow' },
-      { team: 'Chiến Lang', playerId: 'p7', type: 'yellow' }
-    ]
-  },
-  {
-    id: 'm2',
-    round: 1,
-    teamA: 'Chiến Lang',
-    teamB: 'Youth Flowers',
-    scoreA: 1,
-    scoreB: 4,
-    date: '2026-06-08',
-    events: [
-      { team: 'Youth Flowers', playerId: 'p10', type: 'goal' },
-      { team: 'Youth Flowers', playerId: 'p10', type: 'goal' },
-      { team: 'Chiến Lang', playerId: 'p5', type: 'goal' },
-      { team: 'Youth Flowers', playerId: 'p10', type: 'goal' },
-      { team: 'Youth Flowers', playerId: 'p9', type: 'goal' },
-      { team: 'Chiến Lang', playerId: 'p8', type: 'yellow' },
-      { team: 'Youth Flowers', playerId: 'p11', type: 'yellow' }
-    ]
-  },
-  {
-    id: 'm3',
-    round: 1,
-    teamA: 'Youth Flowers',
-    teamB: 'Sodapop',
-    scoreA: 2,
-    scoreB: 2,
-    date: '2026-06-09',
-    events: [
-      { team: 'Sodapop', playerId: 'p2', type: 'goal' },
-      { team: 'Youth Flowers', playerId: 'p10', type: 'goal' },
-      { team: 'Sodapop', playerId: 'p4', type: 'goal' },
-      { team: 'Youth Flowers', playerId: 'p10', type: 'goal' },
-      { team: 'Sodapop', playerId: 'p4', type: 'yellow' },
-      { team: 'Youth Flowers', playerId: 'p11', type: 'yellow' }
-    ]
-  }
-];
+export const INITIAL_MATCHES: Match[] = [];
 
 export const INITIAL_PENALTIES: Penalty[] = [];
 
-export const INITIAL_NEWS: News[] = [
-  {
-    id: 'n1',
-    round: 1,
-    type: 'round_summary',
-    date: '2026-06-10',
-    title: 'Tổng Hợp Vòng 1: Cơn Mưa Bàn Thắng Và Vĩ Thanh Của Những Cánh Hoa',
-    comments: [
-      {
-        avatar: 'H',
-        name: 'BLV Quang Huy',
-        role: 'Sôi động - Đột phá',
-        color: '#ef4444',
-        style: 'passionate',
-        comment: 'Thưa quý vị và các bạn! Thật không thể tin nổi chúng ta lại được chứng kiến một vòng đấu mở màn rực lửa đến như vậy! Tổng cộng có tới 14 bàn thắng được ghi chỉ sau 3 trận đấu. Sức mạnh bốc lửa của Youth Flowers, đặc biệt là họng pháo Phan Hồng Sơn với 5 pha lập công xứng đáng nhận điểm 10 từ giới chuyên môn. Đây chắc chắn là mùa giải đáng xem nhất lịch sử RandomLeague!'
-      },
-      {
-        avatar: 'T',
-        name: 'BLV Quang Tùng',
-        role: 'Phân tích chiến thuật',
-        color: '#3b82f6',
-        style: 'analytical',
-        comment: 'Nếu nhìn vào khía cạnh chiến thuật thi đấu, sự cân bằng chính là yếu tố làm nên BXH vòng này. Youth Flowers thể hiện khả năng chuyển trạng thái cực nhanh. Sodapop chơi kiểm soát bóng khá ổn định nhưng cự ly đội hình ở những hiệp 2 cần được cải thiện. Điểm mấu chốt của sơ đồ 3-4-3 bên phía Chiến Lang là sự bọc lót giữa trung vệ lệch và tiền vệ quét chưa thực sự ăn khớp, dẫn đến việc họ nhận nhiều bàn thua sập hầm.'
-      },
-      {
-        avatar: 'N',
-        name: 'BLV Anh Ngọc',
-        role: 'Lãng mạn phong vị Ý',
-        color: '#a855f7',
-        style: 'poetic',
-        comment: 'Giữa cái nắng hè rực rỡ, trái bóng RandomLeague lăn như một bài ca tình yêu lãng mạn. Giống như những chiều hoàng hôn trên quảng trường Piazza del Popolo thơ mộng, trận hòa 2-2 giữa Youth Flowers và Sodapop mang đầy đủ thi vị của kịch tính và sự hào hoa. Bóng đá không chỉ là những con số cơ học, nó là những khoảnh khắc lãng đãng thăng hoa làm thổn thức hàng ngàn con tim!'
-      }
-    ]
-  }
-];
+export const INITIAL_NEWS: News[] = [];
 
 // Calculation Functions
 

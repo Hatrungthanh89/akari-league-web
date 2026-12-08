@@ -21,7 +21,7 @@ export default function PlayersView({ players, matches, onAddPlayer, onUpdatePla
 
   const [addName, setAddName] = useState('');
   const [addNumber, setAddNumber] = useState<number | ''>('');
-  const [addTeam, setAddTeam] = useState('Sodapop');
+  const [addTeam, setAddTeam] = useState('Warrious FC');
   const [addPosition, setAddPosition] = useState('Tiền vệ');
   const [addIsCaptain, setAddIsCaptain] = useState(false);
   const [addImageBase64, setAddImageBase64] = useState('');
@@ -30,7 +30,7 @@ export default function PlayersView({ players, matches, onAddPlayer, onUpdatePla
   const [editId, setEditId] = useState('');
   const [editName, setEditName] = useState('');
   const [editNumber, setEditNumber] = useState<number | ''>('');
-  const [editTeam, setEditTeam] = useState('Sodapop');
+  const [editTeam, setEditTeam] = useState('Warrious FC');
   const [editPosition, setEditPosition] = useState('Tiền vệ');
   const [editIsCaptain, setEditIsCaptain] = useState(false);
   const [editImageBase64, setEditImageBase64] = useState('');
@@ -56,7 +56,7 @@ export default function PlayersView({ players, matches, onAddPlayer, onUpdatePla
   }));
 
   const sortedPlayers = [...playersWithStats].sort((a, b) => {
-    const teamOrder: { [key: string]: number } = { 'Sodapop': 0, 'Chiến Lang': 1, 'Youth Flowers': 2 };
+    const teamOrder: { [key: string]: number } = { 'Warrious FC': 0, 'Phantoms FC': 1, 'SodaPop FC': 2 };
     const aOrder = teamOrder[a.team] !== undefined ? teamOrder[a.team] : 99;
     const bOrder = teamOrder[b.team] !== undefined ? teamOrder[b.team] : 99;
     if (aOrder !== bOrder) return aOrder - bOrder;
@@ -94,7 +94,7 @@ export default function PlayersView({ players, matches, onAddPlayer, onUpdatePla
       image: addImageBase64,
       cardTier: addCardTier,
     });
-    setAddName(''); setAddNumber(''); setAddTeam('Sodapop'); setAddPosition('Tiền vệ');
+    setAddName(''); setAddNumber(''); setAddTeam('Warrious FC'); setAddPosition('Tiền vệ');
     setAddIsCaptain(false); setAddImageBase64(''); setAddCardTier('base');
     setShowAddModal(false);
   };
