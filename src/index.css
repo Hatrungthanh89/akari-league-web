@@ -223,110 +223,224 @@ body::before {
   animation: fadeInUp 0.5s ease-out forwards;
 }
 
-/* FUT Cards */
+/* FUT Cards - 6 Seed Groups */
 .fut-card {
   position: relative;
-  width: 220px;
-  height: 340px;
-  border-radius: 16px;
+  width: 235px;
+  height: 360px;
+  border-radius: 18px;
   background-size: cover;
   background-position: center;
   display: flex;
   flex-direction: column;
   padding: 14px;
-  box-shadow: 0 10px 20px rgba(0,0,0,0.5);
-  transition: transform 0.3s ease, filter 0.3s ease;
+  box-shadow: 0 18px 35px -10px rgba(0, 0, 0, 0.75), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, filter 0.35s ease;
   overflow: hidden;
+  isolation: isolate;
 }
 
-.fut-card:hover {
-  transform: translateY(-5px) scale(1.02);
-  filter: brightness(1.1);
-}
-
-.fut-card-base {
-  background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
-  border: 2px solid #555;
-  color: #ddd;
-}
-.fut-card-star {
-  background: linear-gradient(135deg, #4f008c 0%, #1a0033 100%);
-  border: 2px solid #8a2be2;
-  color: #fff;
-}
-.fut-card-star::after {
+.fut-card::before {
   content: "";
   position: absolute;
-  top: -50%; left: -50%; width: 200%; height: 200%;
-  background: linear-gradient(to right, transparent, rgba(255,255,255,0.1), transparent);
-  transform: rotate(45deg);
-  animation: shimmer 3s infinite;
+  inset: 6px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+  z-index: 1;
 }
-.fut-card-legend {
-  background: linear-gradient(135deg, #d4af37 0%, #ffdf73 50%, #d4af37 100%);
-  border: 2px solid #fff;
-  color: #111;
+
+.fut-card::after {
+  content: "";
+  position: absolute;
+  top: -60%;
+  left: -60%;
+  width: 220%;
+  height: 220%;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.12) 50%, transparent 65%);
+  transform: translateX(-100%) rotate(25deg);
+  animation: shimmer 5s infinite;
+  pointer-events: none;
+  z-index: 2;
+}
+
+@media (hover: hover) {
+  .fut-card:hover {
+    transform: translateY(-8px) scale(1.03);
+    filter: brightness(1.08);
+  }
+}
+
+/* Nhóm 1 - Ẩn số (Ice / Electric Cyan) */
+.fut-card-group1 {
+  background: radial-gradient(circle at 50% 18%, rgba(56, 189, 248, 0.35) 0%, transparent 55%),
+              linear-gradient(155deg, #0f2942 0%, #091526 55%, #050b14 100%);
+  border: 2px solid rgba(56, 189, 248, 0.7);
+  box-shadow: 0 15px 30px -10px rgba(0, 0, 0, 0.8), 0 0 22px rgba(56, 189, 248, 0.22);
+  color: #f0f9ff;
+}
+
+/* Nhóm 2 - Thần hộ mệnh (Amber / Solar Orange) */
+.fut-card-group2 {
+  background: radial-gradient(circle at 50% 18%, rgba(251, 146, 60, 0.38) 0%, transparent 55%),
+              linear-gradient(155deg, #431a08 0%, #240d05 55%, #120603 100%);
+  border: 2px solid rgba(251, 146, 60, 0.75);
+  box-shadow: 0 15px 30px -10px rgba(0, 0, 0, 0.8), 0 0 22px rgba(251, 146, 60, 0.24);
+  color: #fff7ed;
+}
+
+/* Nhóm 3 - Bùng nổ (Emerald / Neon Venom) */
+.fut-card-group3 {
+  background: radial-gradient(circle at 50% 18%, rgba(16, 185, 129, 0.38) 0%, transparent 55%),
+              linear-gradient(155deg, #063b2a 0%, #042118 55%, #02110c 100%);
+  border: 2px solid rgba(52, 211, 153, 0.75);
+  box-shadow: 0 15px 30px -10px rgba(0, 0, 0, 0.8), 0 0 22px rgba(16, 185, 129, 0.25);
+  color: #ecfdf5;
+}
+
+/* Nhóm 4 - Kiểm soát (Royal Indigo / Violet) */
+.fut-card-group4 {
+  background: radial-gradient(circle at 50% 18%, rgba(129, 140, 248, 0.4) 0%, transparent 55%),
+              linear-gradient(155deg, #251b5e 0%, #140e38 55%, #09061d 100%);
+  border: 2px solid rgba(129, 140, 248, 0.75);
+  box-shadow: 0 15px 30px -10px rgba(0, 0, 0, 0.8), 0 0 22px rgba(129, 140, 248, 0.28);
+  color: #eef2ff;
+}
+
+/* Nhóm 5 - Đột biến (Crimson / Ruby Fire) */
+.fut-card-group5 {
+  background: radial-gradient(circle at 50% 18%, rgba(244, 63, 94, 0.42) 0%, transparent 55%),
+              linear-gradient(155deg, #4c091d 0%, #280410 55%, #140207 100%);
+  border: 2px solid rgba(251, 113, 133, 0.8);
+  box-shadow: 0 15px 30px -10px rgba(0, 0, 0, 0.8), 0 0 24px rgba(244, 63, 94, 0.3);
+  color: #fff1f2;
+}
+
+/* Nhóm 6 - Trụ cột lối chơi (Imperial Gold / Champion) */
+.fut-card-group6 {
+  background: radial-gradient(circle at 50% 18%, rgba(253, 224, 71, 0.45) 0%, transparent 55%),
+              linear-gradient(155deg, #523b08 0%, #2b1e03 55%, #170f01 100%);
+  border: 2px solid rgba(251, 191, 36, 0.9);
+  box-shadow: 0 15px 32px -8px rgba(0, 0, 0, 0.85), 0 0 28px rgba(251, 191, 36, 0.35);
+  color: #fefce8;
 }
 
 @keyframes shimmer {
-  0% { transform: translateX(-100%) rotate(45deg); }
-  100% { transform: translateX(100%) rotate(45deg); }
+  0% { transform: translateX(-120%) rotate(25deg); }
+  50%, 100% { transform: translateX(120%) rotate(25deg); }
 }
 
 /* 3D Pitch */
 .pitch-container {
-  perspective: 1000px;
+  perspective: 1100px;
   width: 100%;
-  max-width: 800px;
+  max-width: 860px;
   margin: 0 auto;
+  padding: 1rem 0 2.5rem;
 }
 
 .pitch {
   width: 100%;
-  height: 600px;
-  background: repeating-linear-gradient(0deg, #0d3b14, #0d3b14 50px, #104518 50px, #104518 100px);
-  border: 4px solid rgba(0, 240, 255, 0.5);
-  box-shadow: 0 0 20px rgba(0, 240, 255, 0.2);
-  transform: rotateX(45deg) scale(0.9);
+  height: 620px;
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(16, 185, 129, 0.18) 0%, transparent 70%),
+    repeating-linear-gradient(0deg, #0b3616, #0b3616 44px, #0f461d 44px, #0f461d 88px);
+  border: 3px solid rgba(0, 240, 255, 0.55);
+  box-shadow:
+    0 25px 60px rgba(0, 0, 0, 0.85),
+    0 0 35px rgba(0, 240, 255, 0.2),
+    inset 0 0 45px rgba(0, 0, 0, 0.55);
+  transform: rotateX(36deg) scale(0.94);
   position: relative;
-  border-radius: 10px;
+  border-radius: 14px;
   transform-style: preserve-3d;
 }
 
 .pitch-lines {
   position: absolute;
   top: 0; left: 0; right: 0; bottom: 0;
-  border: 2px solid rgba(255,255,255,0.4);
-  margin: 10px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  margin: 12px;
+  border-radius: 6px;
+  pointer-events: none;
 }
 .pitch-center-circle {
   position: absolute;
   top: 50%; left: 50%;
-  width: 120px; height: 120px;
-  border: 2px solid rgba(255,255,255,0.4);
+  width: 128px; height: 128px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
   border-radius: 50%;
   transform: translate(-50%, -50%);
+  pointer-events: none;
 }
 .pitch-center-line {
   position: absolute;
-  top: 50%; left: 0; right: 0;
+  top: 50%; left: 12px; right: 12px;
   height: 2px;
-  background: rgba(255,255,255,0.4);
+  background: rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+}
+.pitch-box-top {
+  position: absolute;
+  top: 12px; left: 50%;
+  width: 46%; height: 15%;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top: none;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.pitch-box-bottom {
+  position: absolute;
+  bottom: 12px; left: 50%;
+  width: 46%; height: 15%;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-bottom: none;
+  transform: translateX(-50%);
+  pointer-events: none;
 }
 
 .player-marker {
   position: absolute;
-  transform: translate(-50%, -50%) translateZ(40px) rotateX(-45deg); /* Counter-rotate to stand up, translateZ prevents clipping */
-  transition: all 0.3s ease;
+  transform: translate(-50%, -50%) translateZ(36px) rotateX(-36deg);
+  transition: transform 0.25s ease, z-index 0.1s;
   z-index: 10;
 }
-.player-marker:hover {
-  z-index: 20;
-  transform: translate(-50%, -50%) translateZ(40px) rotateX(-45deg) scale(1.1);
+.player-marker:hover,
+.player-marker.is-selected {
+  z-index: 30;
+  transform: translate(-50%, -50%) translateZ(50px) rotateX(-36deg) scale(1.12);
 }
 
 /* Responsive */
 @media (max-width: 640px) {
-  .pitch { height: 400px; }
-  .fut-card { width: 160px; height: 240px; }
+  .pitch-container {
+    perspective: 900px;
+    padding: 0.5rem 0 1.5rem;
+  }
+  .pitch {
+    height: 460px;
+    transform: rotateX(22deg) scale(0.98);
+  }
+  .pitch-center-circle {
+    width: 84px;
+    height: 84px;
+  }
+  .player-marker {
+    transform: translate(-50%, -50%) translateZ(22px) rotateX(-22deg);
+  }
+  .player-marker:hover,
+  .player-marker.is-selected {
+    transform: translate(-50%, -50%) translateZ(34px) rotateX(-22deg) scale(1.1);
+  }
+  .fut-card {
+    width: 100%;
+    max-width: 210px;
+    height: 278px;
+    padding: 10px;
+    border-radius: 14px;
+  }
+  .fut-card::before {
+    inset: 4px;
+    border-radius: 10px;
+  }
 }

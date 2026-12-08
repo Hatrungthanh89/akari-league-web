@@ -1,3 +1,5 @@
+export type PlayerGroupId = 'group1' | 'group2' | 'group3' | 'group4' | 'group5' | 'group6';
+
 export interface Player {
   id: string;
   name: string;
@@ -9,7 +11,7 @@ export interface Player {
   goals: number;
   yellowCards: number;
   redCards: number;
-  cardTier?: 'base' | 'star' | 'legend'; // FUT Card Tier
+  cardTier?: PlayerGroupId | 'base' | 'star' | 'legend'; // Nhóm hạt giống (1-6)
 }
 
 export type EventType = 'goal' | 'yellow' | 'red';

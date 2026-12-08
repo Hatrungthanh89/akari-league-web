@@ -1,6 +1,108 @@
-import { Player, Match, Penalty, Finance, Rule, News, TeamStanding, RoundTeamStanding, MatchEvent, NewsComment } from './types';
+import { Player, Match, Penalty, Finance, Rule, News, TeamStanding, RoundTeamStanding, MatchEvent, NewsComment, PlayerGroupId } from './types';
 
 export const TEAMS = ['Warrious FC', 'Phantoms FC', 'SodaPop FC'];
+
+export interface PlayerGroupInfo {
+  id: PlayerGroupId;
+  shortLabel: string;
+  name: string;
+  label: string;
+  badgeText: string;
+  cardClass: string;
+  ringClass: string;
+  badgeClass: string;
+  dotClass: string;
+  glowColor: string;
+}
+
+export const PLAYER_GROUPS: PlayerGroupInfo[] = [
+  {
+    id: 'group1',
+    shortLabel: 'Nhóm 1',
+    name: 'Ẩn số',
+    label: 'Nhóm 1 - Ẩn số',
+    badgeText: 'NHÓM 1 • ẨN SỐ',
+    cardClass: 'fut-card-group1',
+    ringClass: 'border-sky-400 shadow-sky-500/40',
+    badgeClass: 'bg-sky-500/20 text-sky-300 border-sky-400/40',
+    dotClass: 'bg-sky-400 text-slate-950 border-sky-200',
+    glowColor: 'rgba(56, 189, 248, 0.45)',
+  },
+  {
+    id: 'group2',
+    shortLabel: 'Nhóm 2',
+    name: 'Thần hộ mệnh',
+    label: 'Nhóm 2 - Thần hộ mệnh',
+    badgeText: 'NHÓM 2 • THẦN HỘ MỆNH',
+    cardClass: 'fut-card-group2',
+    ringClass: 'border-orange-400 shadow-orange-500/40',
+    badgeClass: 'bg-orange-500/20 text-orange-300 border-orange-400/40',
+    dotClass: 'bg-orange-400 text-slate-950 border-orange-200',
+    glowColor: 'rgba(251, 146, 60, 0.45)',
+  },
+  {
+    id: 'group3',
+    shortLabel: 'Nhóm 3',
+    name: 'Bùng nổ',
+    label: 'Nhóm 3 - Bùng nổ',
+    badgeText: 'NHÓM 3 • BÙNG NỔ',
+    cardClass: 'fut-card-group3',
+    ringClass: 'border-emerald-400 shadow-emerald-500/40',
+    badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40',
+    dotClass: 'bg-emerald-400 text-slate-950 border-emerald-200',
+    glowColor: 'rgba(52, 211, 153, 0.45)',
+  },
+  {
+    id: 'group4',
+    shortLabel: 'Nhóm 4',
+    name: 'Kiểm soát',
+    label: 'Nhóm 4 - Kiểm soát',
+    badgeText: 'NHÓM 4 • KIỂM SOÁT',
+    cardClass: 'fut-card-group4',
+    ringClass: 'border-indigo-400 shadow-indigo-500/40',
+    badgeClass: 'bg-indigo-500/20 text-indigo-300 border-indigo-400/40',
+    dotClass: 'bg-indigo-400 text-slate-950 border-indigo-200',
+    glowColor: 'rgba(129, 140, 248, 0.45)',
+  },
+  {
+    id: 'group5',
+    shortLabel: 'Nhóm 5',
+    name: 'Đột biến',
+    label: 'Nhóm 5 - Đột biến',
+    badgeText: 'NHÓM 5 • ĐỘT BIẾN',
+    cardClass: 'fut-card-group5',
+    ringClass: 'border-rose-400 shadow-rose-500/40',
+    badgeClass: 'bg-rose-500/20 text-rose-300 border-rose-400/40',
+    dotClass: 'bg-rose-500 text-white border-rose-200',
+    glowColor: 'rgba(244, 63, 94, 0.45)',
+  },
+  {
+    id: 'group6',
+    shortLabel: 'Nhóm 6',
+    name: 'Trụ cột lối chơi',
+    label: 'Nhóm 6 - Trụ cột lối chơi',
+    badgeText: 'NHÓM 6 • TRỤ CỘT',
+    cardClass: 'fut-card-group6',
+    ringClass: 'border-amber-400 shadow-amber-500/50',
+    badgeClass: 'bg-amber-400/20 text-amber-300 border-amber-400/50',
+    dotClass: 'bg-amber-400 text-slate-950 border-white',
+    glowColor: 'rgba(251, 191, 36, 0.55)',
+  },
+];
+
+export function normalizePlayerGroup(tier?: string): PlayerGroupId {
+  if (tier === 'group1' || tier === 'group2' || tier === 'group3' || tier === 'group4' || tier === 'group5' || tier === 'group6') {
+    return tier;
+  }
+  if (tier === 'legend') return 'group6';
+  if (tier === 'star') return 'group3';
+  return 'group1';
+}
+
+export function getPlayerGroupInfo(tier?: string): PlayerGroupInfo {
+  const id = normalizePlayerGroup(tier);
+  return PLAYER_GROUPS.find(g => g.id === id) || PLAYER_GROUPS[0];
+}
 
 export const INITIAL_PLAYERS: Player[] = [
   // SodaPop FC (12 players)

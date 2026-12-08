@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { Player, Match } from '../types';
-import { TEAMS } from '../data';
-import { UserPlus, Shield, Zap, RefreshCw, Sparkles, SlidersHorizontal, Trash2, Edit2, User, Trophy, EyeOff } from 'lucide-react';
+import { Player, Match, PlayerGroupId } from '../types';
+import { TEAMS, PLAYER_GROUPS, getPlayerGroupInfo, normalizePlayerGroup } from '../data';
+import { UserPlus, Shield, Zap, RefreshCw, Sparkles, SlidersHorizontal, Trash2, Edit2, User, Trophy, EyeOff, Crown } from 'lucide-react';
 
 interface PlayersViewProps {
   players: Player[];
@@ -14,7 +14,9 @@ interface PlayersViewProps {
 export default function PlayersView({ players, matches, onAddPlayer, onUpdatePlayer, onDeletePlayer }: PlayersViewProps) {
   const [teamFilter, setTeamFilter] = useState<'all' | string>('all');
   const [positionFilter, setPositionFilter] = useState<'all' | string>('all');
+  const [groupFilter, setGroupFilter] = useState<'all' | PlayerGroupId>('all');
   const [viewMode, setViewMode] = useState<'card' | 'lineup'>('card');
+  const [selectedPitchPlayerId, setSelectedPitchPlayerId] = useState<string | null>(null);
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
@@ -25,7 +27,7 @@ export default function PlayersView({ players, matches, onAddPlayer, onUpdatePla
   const [addPosition, setAddPosition] = useState('Tiền vệ');
   const [addIsCaptain, setAddIsCaptain] = useState(false);
   const [addImageBase64, setAddImageBase64] = useState('');
-  const [addCardTier, setAddCardTier] = useState<'base' | 'star' | 'legend'>('base');
+  const [addCardTier, setAddCardTier] = useState<PlayerGroupId>('group1');
 
   const [editId, setEditId] = useState('');
   const [editName, setEditName] = useState('');
@@ -34,7 +36,7 @@ export default function PlayersView({ players, matches, onAddPlayer, onUpdatePla
   const [editPosition, setEditPosition] = useState('Tiền vệ');
   const [editIsCaptain, setEditIsCaptain] = useState(false);
   const [editImageBase64, setEditImageBase64] = useState('');
-  const [editCardTier, setEditCardTier] = useState<'base' | 'star' | 'legend'>('base');
+  const [editCardTier, setEditCardTier] = useState<PlayerGroupId>('group1');
 
   const playerStatsMap: { [playerId: string]: { goals: number, yellow: number, red: number } } = {};
   matches.forEach(m => {
@@ -66,7 +68,8 @@ export default function PlayersView({ players, matches, onAddPlayer, onUpdatePla
   const filteredPlayers = sortedPlayers.filter((p) => {
     const matchesTeam = teamFilter === 'all' || p.team === teamFilter;
     const matchesPos = positionFilter === 'all' || p.position === positionFilter;
-    return matchesTeam && matchesPos;
+    const matchesGroup = groupFilter === 'all' || normalizePlayerGroup(p.cardTier) === groupFilter;
+    return matchesTeam && matchesPos && matchesGroup;
   });
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>, isEdit: boolean) => {
@@ -95,14 +98,14 @@ export default function PlayersView({ players, matches, onAddPlayer, onUpdatePla
       cardTier: addCardTier,
     });
     setAddName(''); setAddNumber(''); setAddTeam('Warrious FC'); setAddPosition('Tiền vệ');
-    setAddIsCaptain(false); setAddImageBase64(''); setAddCardTier('base');
+    setAddIsCaptain(false); setAddImageBase64(''); setAddCardTier('group1');
     setShowAddModal(false);
   };
 
   const handleEditClick = (p: Player) => {
     setEditId(p.id); setEditName(p.name); setEditNumber(p.number || '');
     setEditTeam(p.team); setEditPosition(p.position || 'Tiền vệ'); setEditIsCaptain(!!p.isCaptain);
-    setEditImageBase64(p.image || ''); setEditCardTier(p.cardTier || 'base');
+    setEditImageBase64(p.image || ''); setEditCardTier(normalizePlayerGroup(p.cardTier));
     setShowEditModal(true);
   };
 
@@ -159,30 +162,34 @@ export default function PlayersView({ players, matches, onAddPlayer, onUpdatePla
       </div>
 
       <div className="glass-panel p-3 sm:p-4 flex flex-wrap gap-3 sm:gap-4 items-center justify-between">
-        <div className="flex flex-wrap gap-3 sm:gap-4 items-center w-full sm:w-auto">
-          <div className="flex items-center gap-2 text-slate-400 text-sm font-medium">
-            <SlidersHorizontal className="w-4 h-4" />
+        <div className="flex flex-wrap gap-2.5 sm:gap-3 items-center w-full lg:w-auto">
+          <div className="flex items-center gap-2 text-slate-400 text-sm font-medium w-full sm:w-auto">
+            <SlidersHorizontal className="w-4 h-4 text-cyan-400" />
             <span>Lọc:</span>
           </div>
-          <select value={teamFilter} onChange={(e) => setTeamFilter(e.target.value)} className="input-glass py-1.5 px-3 min-w-[120px] sm:min-w-[150px] flex-1 sm:flex-initial">
+          <select value={teamFilter} onChange={(e) => setTeamFilter(e.target.value)} className="input-glass py-1.5 px-3 min-w-[130px] sm:min-w-[150px] flex-1 sm:flex-initial">
             <option value="all">Tất cả đội</option>
             {TEAMS.map((t) => <option key={t} value={t}>{t}</option>)}
           </select>
-          <select value={positionFilter} onChange={(e) => setPositionFilter(e.target.value)} className="input-glass py-1.5 px-3 min-w-[120px] sm:min-w-[150px] flex-1 sm:flex-initial">
+          <select value={positionFilter} onChange={(e) => setPositionFilter(e.target.value)} className="input-glass py-1.5 px-3 min-w-[130px] sm:min-w-[150px] flex-1 sm:flex-initial">
             <option value="all">Tất cả vị trí</option>
             <option value="Thủ môn">Thủ môn</option>
             <option value="Hậu vệ">Hậu vệ</option>
             <option value="Tiền vệ">Tiền vệ</option>
             <option value="Tiền đạo">Tiền đạo</option>
           </select>
-          <div className="flex bg-slate-900/60 p-1 rounded-xl border border-slate-700/50 w-full sm:w-auto justify-center mt-1 sm:mt-0">
-            <button onClick={() => setViewMode('card')} className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${viewMode === 'card' ? 'bg-indigo-500/20 text-cyan-400 shadow-sm border border-cyan-500/30' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'}`}>
-              FUT Cards
-            </button>
-            <button onClick={() => setViewMode('lineup')} className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${viewMode === 'lineup' ? 'bg-indigo-500/20 text-cyan-400 shadow-sm border border-cyan-500/30' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'}`}>
-              Đội Hình 3D
-            </button>
-          </div>
+          <select value={groupFilter} onChange={(e) => setGroupFilter(e.target.value as any)} className="input-glass py-1.5 px-3 min-w-[150px] sm:min-w-[180px] flex-1 sm:flex-initial">
+            <option value="all">Tất cả 6 nhóm</option>
+            {PLAYER_GROUPS.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}
+          </select>
+        </div>
+        <div className="flex bg-slate-900/70 p-1 rounded-xl border border-slate-700/60 w-full lg:w-auto justify-center">
+          <button onClick={() => setViewMode('card')} className={`flex-1 sm:flex-initial px-4 py-1.5 rounded-lg text-sm font-semibold transition-all ${viewMode === 'card' ? 'bg-indigo-500/25 text-cyan-400 shadow-sm border border-cyan-500/40' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'}`}>
+            Thẻ 2D (FUT)
+          </button>
+          <button onClick={() => setViewMode('lineup')} className={`flex-1 sm:flex-initial px-4 py-1.5 rounded-lg text-sm font-semibold transition-all ${viewMode === 'lineup' ? 'bg-indigo-500/25 text-cyan-400 shadow-sm border border-cyan-500/40' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'}`}>
+            Đội Hình 3D
+          </button>
         </div>
       </div>
 
@@ -192,48 +199,67 @@ export default function PlayersView({ players, matches, onAddPlayer, onUpdatePla
           <p className="text-base font-semibold">Không tìm thấy cầu thủ</p>
         </div>
       ) : viewMode === 'card' ? (
-        <div className="flex flex-wrap justify-center gap-8 py-8">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:justify-center gap-3 sm:gap-7 py-4 sm:py-8 justify-items-center">
           {filteredPlayers.map((p) => {
-            const tierClass = p.cardTier === 'legend' ? 'fut-card-legend' : p.cardTier === 'star' ? 'fut-card-star' : 'fut-card-base';
+            const groupInfo = getPlayerGroupInfo(p.cardTier);
             return (
-              <div key={p.id} className={`fut-card ${tierClass} group relative`}>
-                <div className="absolute top-2 right-2 flex gap-1 z-20 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
-                  <button onClick={() => handleEditClick(p)} className="p-1.5 bg-black/50 rounded text-amber-400 hover:bg-black"><Edit2 className="w-4 h-4"/></button>
-                  <button onClick={() => handleDeleteClick(p.id, p.name)} className="p-1.5 bg-black/50 rounded text-red-400 hover:bg-black"><Trash2 className="w-4 h-4"/></button>
+              <div key={p.id} className={`fut-card ${groupInfo.cardClass} group relative`}>
+                <div className="absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 flex gap-1 z-20 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                  <button onClick={() => handleEditClick(p)} title="Sửa cầu thủ" className="p-1 sm:p-1.5 bg-black/70 backdrop-blur-sm rounded-lg text-amber-400 hover:bg-black border border-white/10"><Edit2 className="w-3.5 h-3.5 sm:w-4 sm:h-4"/></button>
+                  <button onClick={() => handleDeleteClick(p.id, p.name)} title="Xóa cầu thủ" className="p-1 sm:p-1.5 bg-black/70 backdrop-blur-sm rounded-lg text-red-400 hover:bg-black border border-white/10"><Trash2 className="w-3.5 h-3.5 sm:w-4 sm:h-4"/></button>
                 </div>
-                <div className="flex justify-between items-start text-sm">
-                  <div className="flex flex-col items-center">
-                    <span className="text-2xl font-black">{p.number || '-'}</span>
-                    <span className="text-[11px] tracking-wider">{p.position}</span>
+
+                {/* Top Header: Number + Pos & Team + Captain */}
+                <div className="flex justify-between items-start z-10">
+                  <div className="flex flex-col items-center leading-none">
+                    <span className="text-xl sm:text-3xl font-black font-display tracking-tight drop-shadow">{p.number || '-'}</span>
+                    <span className="text-[9px] sm:text-[11px] font-bold uppercase tracking-wider opacity-85 mt-0.5">{p.position}</span>
                   </div>
-                  <div className="text-right flex flex-col items-end">
-                    <span className="text-[11px] uppercase tracking-widest">{p.team}</span>
-                    {p.isCaptain && <div className="text-[9px] bg-amber-500 text-black px-1 mt-1 font-bold rounded">CAPTAIN</div>}
+                  <div className="text-right flex flex-col items-end pr-12 sm:pr-0">
+                    <span className="text-[9px] sm:text-[11px] font-bold uppercase tracking-widest opacity-90 truncate max-w-[85px] sm:max-w-none">{p.team}</span>
+                    {p.isCaptain && (
+                      <div className="inline-flex items-center gap-0.5 text-[8px] sm:text-[10px] bg-amber-400 text-slate-950 px-1.5 py-0.5 mt-1 font-black rounded shadow">
+                        <Crown className="w-2.5 h-2.5" />
+                        <span>CAP</span>
+                      </div>
+                    )}
                   </div>
                 </div>
+
+                {/* Center Avatar */}
                 <div className="flex-1 flex items-center justify-center my-1 z-10">
                   {p.image ? (
-                    <div className="w-28 h-28 rounded-lg overflow-hidden border border-white/20 shadow-lg">
-                      <img src={p.image} className="w-full h-full object-cover" alt="" />
+                    <div
+                      className={`w-20 h-20 sm:w-28 sm:h-28 rounded-2xl overflow-hidden border-2 ${groupInfo.ringClass} shadow-xl`}
+                      style={{ boxShadow: `0 0 22px ${groupInfo.glowColor}` }}
+                    >
+                      <img src={p.image} className="w-full h-full object-cover" alt={p.name} />
                     </div>
                   ) : (
-                    <User className="w-16 h-16 opacity-50" />
+                    <div className={`w-16 h-16 sm:w-24 sm:h-24 rounded-full border-2 ${groupInfo.ringClass} bg-black/30 flex items-center justify-center`}>
+                      <User className="w-9 h-9 sm:w-14 sm:h-14 opacity-60" />
+                    </div>
                   )}
                 </div>
+
+                {/* Bottom Name, Seed Group Pill & Stats */}
                 <div className="text-center z-10 mt-auto">
-                  <h3 className="font-black text-base uppercase tracking-wider mb-1.5 border-b border-current pb-1">{p.name}</h3>
-                  <div className="grid grid-cols-3 gap-1 text-sm font-bold mt-1">
-                    <div className="flex flex-col items-center">
-                      <span title="Bàn thắng">⚽</span>
-                      <span className="text-lg text-white">{p.calculatedGoals}</span>
+                  <h3 className="font-black text-xs sm:text-base font-display uppercase tracking-wider truncate drop-shadow-sm">{p.name}</h3>
+                  <div className={`inline-block text-[8px] sm:text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full border mt-1 mb-1.5 sm:mb-2 truncate max-w-full ${groupInfo.badgeClass}`}>
+                    {groupInfo.badgeText}
+                  </div>
+                  <div className="grid grid-cols-3 gap-1 bg-black/45 backdrop-blur-sm rounded-xl py-1 sm:py-1.5 px-1 border border-white/10 text-xs sm:text-sm font-bold">
+                    <div className="flex flex-col items-center leading-tight">
+                      <span className="text-[10px] sm:text-xs" title="Bàn thắng">⚽</span>
+                      <span className="text-sm sm:text-base text-white">{p.calculatedGoals}</span>
                     </div>
-                    <div className="flex flex-col items-center">
-                      <span title="Thẻ vàng">🟨</span>
-                      <span className="text-lg text-amber-400">{p.calculatedYellowCards}</span>
+                    <div className="flex flex-col items-center leading-tight border-x border-white/10">
+                      <span className="text-[10px] sm:text-xs" title="Thẻ vàng">🟨</span>
+                      <span className="text-sm sm:text-base text-amber-400">{p.calculatedYellowCards}</span>
                     </div>
-                    <div className="flex flex-col items-center">
-                      <span title="Thẻ đỏ">🟥</span>
-                      <span className="text-lg text-red-500">{p.calculatedRedCards}</span>
+                    <div className="flex flex-col items-center leading-tight">
+                      <span className="text-[10px] sm:text-xs" title="Thẻ đỏ">🟥</span>
+                      <span className="text-sm sm:text-base text-red-500">{p.calculatedRedCards}</span>
                     </div>
                   </div>
                 </div>
@@ -242,51 +268,91 @@ export default function PlayersView({ players, matches, onAddPlayer, onUpdatePla
           })}
         </div>
       ) : (
-        <div className="pitch-container mt-8 mb-16">
-          <div className="pitch">
-            <div className="pitch-lines"></div>
-            <div className="pitch-center-circle"></div>
-            <div className="pitch-center-line"></div>
-            {['Thủ môn', 'Hậu vệ', 'Tiền vệ', 'Tiền đạo'].map(pos => {
-              const posPlayers = grouped[pos as keyof typeof grouped];
-              return posPlayers.map((p, idx) => {
-                const coords = getLineupPosition(pos, idx, posPlayers.length);
-                return (
-                  <div key={p.id} className="player-marker group cursor-pointer" style={{ top: coords.top, left: coords.left }}>
-                    <div className="relative">
-                      {p.image ? (
-                        <div className={`w-14 h-14 rounded-full overflow-hidden border-3 shadow-xl shadow-black/50 ${p.cardTier==='legend'?'border-amber-400': p.cardTier==='star'?'border-purple-500' : 'border-cyan-400/60'}`}>
-                          <img src={p.image} alt={p.name} className="w-full h-full object-cover" />
-                        </div>
-                      ) : (
-                        <div className={`w-14 h-14 rounded-full flex items-center justify-center font-bold text-lg shadow-xl border-3 ${p.cardTier==='legend'?'bg-amber-400 border-white text-black': p.cardTier==='star'?'bg-purple-600 border-cyan-400 text-white' : 'bg-slate-800 border-slate-400 text-white'}`}>
-                          {p.number || p.name.charAt(0)}
-                        </div>
-                      )}
-                      <div className={`absolute -top-1 -right-1 w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black shadow-lg ${p.cardTier==='legend'?'bg-amber-400 text-black border border-white': p.cardTier==='star'?'bg-purple-500 text-white border border-cyan-300' : 'bg-slate-700 text-white border border-slate-500'}`}>
-                        {p.number || '-'}
-                      </div>
-                    </div>
-                    <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap bg-black/80 px-2 py-0.5 rounded text-[10px] font-bold text-white border border-white/10">
-                      {p.name}
-                    </div>
-                    {/* Hover Card */}
-                    <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50 w-48">
-                      <div className="glass-panel p-3 text-center">
-                        <div className="font-display font-bold text-cyan-400">{p.name}</div>
-                        <div className="text-xs text-slate-300">{p.team} - {p.position}</div>
-                        <div className="grid grid-cols-3 gap-1 mt-2 text-xs border-t border-white/10 pt-2">
-                           <div>⚽ {p.calculatedGoals}</div>
-                           <div>🟨 {p.calculatedYellowCards}</div>
-                           <div>🟥 {p.calculatedRedCards}</div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                );
-              });
-            })}
+        <div className="space-y-4 mt-4 sm:mt-8 mb-12">
+          {/* Legend for 6 groups */}
+          <div className="flex flex-wrap justify-center gap-1.5 sm:gap-2 px-2">
+            {PLAYER_GROUPS.map(g => (
+              <span key={g.id} className={`text-[10px] sm:text-xs font-bold px-2.5 py-1 rounded-full border ${g.badgeClass}`}>
+                {g.label}
+              </span>
+            ))}
           </div>
+
+          <div className="pitch-container" onClick={() => setSelectedPitchPlayerId(null)}>
+            <div className="pitch">
+              <div className="pitch-lines"></div>
+              <div className="pitch-box-top"></div>
+              <div className="pitch-box-bottom"></div>
+              <div className="pitch-center-circle"></div>
+              <div className="pitch-center-line"></div>
+              {['Thủ môn', 'Hậu vệ', 'Tiền vệ', 'Tiền đạo'].map(pos => {
+                const posPlayers = grouped[pos as keyof typeof grouped];
+                return posPlayers.map((p, idx) => {
+                  const coords = getLineupPosition(pos, idx, posPlayers.length);
+                  const groupInfo = getPlayerGroupInfo(p.cardTier);
+                  const isSelected = selectedPitchPlayerId === p.id;
+                  return (
+                    <div
+                      key={p.id}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedPitchPlayerId(isSelected ? null : p.id);
+                      }}
+                      className={`player-marker group cursor-pointer ${isSelected ? 'is-selected' : ''}`}
+                      style={{ top: coords.top, left: coords.left }}
+                    >
+                      <div className="relative">
+                        {p.image ? (
+                          <div
+                            className={`w-10 h-10 sm:w-14 sm:h-14 rounded-full overflow-hidden border-2 sm:border-[3px] shadow-xl ${groupInfo.ringClass}`}
+                            style={{ boxShadow: `0 0 18px ${groupInfo.glowColor}` }}
+                          >
+                            <img src={p.image} alt={p.name} className="w-full h-full object-cover" />
+                          </div>
+                        ) : (
+                          <div
+                            className={`w-10 h-10 sm:w-14 sm:h-14 rounded-full flex items-center justify-center font-bold text-sm sm:text-lg shadow-xl border-2 sm:border-[3px] bg-slate-900 text-white ${groupInfo.ringClass}`}
+                            style={{ boxShadow: `0 0 18px ${groupInfo.glowColor}` }}
+                          >
+                            {p.number || p.name.charAt(0)}
+                          </div>
+                        )}
+                        <div className={`absolute -top-1 -right-1 w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center text-[9px] sm:text-[10px] font-black shadow-lg border ${groupInfo.dotClass}`}>
+                          {p.number || '-'}
+                        </div>
+                        {p.isCaptain && (
+                          <div className="absolute -top-1 -left-1 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center text-[8px] sm:text-[9px] font-black border border-white shadow">
+                            C
+                          </div>
+                        )}
+                      </div>
+                      <div className="absolute -bottom-5 sm:-bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap bg-black/85 px-1.5 sm:px-2 py-0.5 rounded text-[9px] sm:text-[10px] font-bold text-white border border-white/15 shadow">
+                        {p.name}
+                      </div>
+                      {/* Hover / Tap Detail Card */}
+                      <div className={`absolute bottom-full mb-2 left-1/2 -translate-x-1/2 transition-opacity z-50 w-44 sm:w-52 ${isSelected ? 'opacity-100 pointer-events-auto' : 'opacity-0 group-hover:opacity-100 pointer-events-none'}`}>
+                        <div className="glass-panel p-2.5 sm:p-3 text-center border border-white/15 bg-slate-950/95">
+                          <div className="font-display font-bold text-sm sm:text-base text-white">{p.name}</div>
+                          <div className={`inline-block text-[9px] font-bold uppercase px-2 py-0.5 rounded-full border mt-0.5 ${groupInfo.badgeClass}`}>
+                            {groupInfo.label}
+                          </div>
+                          <div className="text-[11px] text-slate-300 mt-1">{p.team} • {p.position}</div>
+                          <div className="grid grid-cols-3 gap-1 mt-2 text-xs border-t border-white/10 pt-2">
+                            <div>⚽ {p.calculatedGoals}</div>
+                            <div>🟨 {p.calculatedYellowCards}</div>
+                            <div>🟥 {p.calculatedRedCards}</div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                });
+              })}
+            </div>
+          </div>
+          <p className="text-center text-[11px] text-slate-500 sm:hidden">
+            Chạm vào cầu thủ trên sân để xem chi tiết nhóm hạt giống &amp; chỉ số
+          </p>
         </div>
       )}
 
@@ -343,11 +409,11 @@ export default function PlayersView({ players, matches, onAddPlayer, onUpdatePla
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs uppercase text-slate-400 font-bold mb-1">Cấp độ Thẻ (FUT Tier)</label>
-                  <select value={tier} onChange={e => setTier(e.target.value as any)} className="input-glass w-full py-2 px-3">
-                    <option value="base">Thường (Base)</option>
-                    <option value="star">Ngôi sao (Star)</option>
-                    <option value="legend">Huyền thoại (Legend)</option>
+                  <label className="block text-xs uppercase text-slate-400 font-bold mb-1">Nhóm Hạt Giống</label>
+                  <select value={tier} onChange={e => setTier(e.target.value as PlayerGroupId)} className="input-glass w-full py-2 px-3">
+                    {PLAYER_GROUPS.map(g => (
+                      <option key={g.id} value={g.id}>{g.label}</option>
+                    ))}
                   </select>
                 </div>
                 <div className="flex items-center gap-2 mt-4">
